@@ -242,6 +242,13 @@
     versionsLoading: '读取历史…',
     versionsEmpty: '这篇还没有历史版本；在设置里打开「保留修改记录」以后，每次保存都会先留下上一版。',
     versionRestore: '恢复',
+        versionsBack: '← 笔记列表',
+        versionCurrent: '当前版本',
+        versionPreviewing: '正在看历史版本',
+        versionBack: '回到最新',
+        versionLoadFailed: '这个版本读不出来，可能已经被清理掉了',
+        versionAskTitle: '恢复到这一版？',
+        versionAskBody: '现在的内容会先存成一个版本，所以这一步可以撤回。',
         restore: '恢复',
         deleteConfirm: '再点一次就删除',
         notesTab: '笔记',
@@ -548,6 +555,13 @@
     versionsLoading: 'Reading history…',
     versionsEmpty: 'No earlier version yet; turn on "Keep versions" in settings and each save keeps the one it replaces.',
     versionRestore: 'Restore',
+        versionsBack: '← Notes',
+        versionCurrent: 'Current version',
+        versionPreviewing: 'Previewing an older version',
+        versionBack: 'Back to latest',
+        versionLoadFailed: 'That version could not be read; it may have been pruned.',
+        versionAskTitle: 'Restore this version?',
+        versionAskBody: 'The current text is kept as a version first, so this step can be undone.',
         restore: 'Restore',
         deleteConfirm: 'Click again to delete',
         notesTab: 'Notes',
@@ -3145,31 +3159,38 @@
   /* Belt and braces: even without the spacer, the group sits at the right edge. */
   margin-left: auto;
 }
-/* Kept versions: one row per version, right under the note's own bar. */
-.dshn-versions {
-  max-height: 40%;
-  overflow: auto;
-  padding: 6px 0 8px;
+/* Kept versions: a list in the left column, and a banner while one is being read. */
+.dshn-versions-list { padding: 4px 0 10px; }
+.dshn-version-head {
+  gap: 8px;
+  padding: 4px 8px 8px;
   border-bottom: 1px solid var(--dsw-alias-border-l1);
 }
-.dshn-version-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 3px 2px;
-  font-size: 12px;
-  color: var(--dsw-alias-label-secondary);
+.dshn-version-line {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsw-alias-label-primary);
 }
-.dshn-version-when { flex: none; font-variant-numeric: tabular-nums; }
-.dshn-version-title {
-  flex: 1 1 auto;
+.dshn-version-meta {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--dsw-alias-label-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--dsw-alias-label-primary);
 }
-.dshn-version-chars { flex: none; font-variant-numeric: tabular-nums; opacity: 0.75; }
-.dshn-version-empty { padding: 4px 2px; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+.dshn-version-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-bg-layer-2);
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+/* A preview is read-only: the note's own actions do not belong over a past body. */
+.dshn-detail-bar[data-preview="true"] .dshn-detail-actions { visibility: hidden; }
 /* Notes / Trash: one control, two lists. */
 .dshn-view-seg {
   display: inline-flex;

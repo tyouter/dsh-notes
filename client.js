@@ -262,6 +262,13 @@ window.__ModuleLoader__.load({
     versionsLoading: '读取历史…',
     versionsEmpty: '这篇还没有历史版本；在设置里打开「保留修改记录」以后，每次保存都会先留下上一版。',
     versionRestore: '恢复',
+        versionsBack: '← 笔记列表',
+        versionCurrent: '当前版本',
+        versionPreviewing: '正在看历史版本',
+        versionBack: '回到最新',
+        versionLoadFailed: '这个版本读不出来，可能已经被清理掉了',
+        versionAskTitle: '恢复到这一版？',
+        versionAskBody: '现在的内容会先存成一个版本，所以这一步可以撤回。',
         restore: '恢复',
         deleteConfirm: '再点一次就删除',
         notesTab: '笔记',
@@ -568,6 +575,13 @@ window.__ModuleLoader__.load({
     versionsLoading: 'Reading history…',
     versionsEmpty: 'No earlier version yet; turn on "Keep versions" in settings and each save keeps the one it replaces.',
     versionRestore: 'Restore',
+        versionsBack: '← Notes',
+        versionCurrent: 'Current version',
+        versionPreviewing: 'Previewing an older version',
+        versionBack: 'Back to latest',
+        versionLoadFailed: 'That version could not be read; it may have been pruned.',
+        versionAskTitle: 'Restore this version?',
+        versionAskBody: 'The current text is kept as a version first, so this step can be undone.',
         restore: 'Restore',
         deleteConfirm: 'Click again to delete',
         notesTab: 'Notes',
@@ -3165,31 +3179,38 @@ window.__ModuleLoader__.load({
   /* Belt and braces: even without the spacer, the group sits at the right edge. */
   margin-left: auto;
 }
-/* Kept versions: one row per version, right under the note's own bar. */
-.dshn-versions {
-  max-height: 40%;
-  overflow: auto;
-  padding: 6px 0 8px;
+/* Kept versions: a list in the left column, and a banner while one is being read. */
+.dshn-versions-list { padding: 4px 0 10px; }
+.dshn-version-head {
+  gap: 8px;
+  padding: 4px 8px 8px;
   border-bottom: 1px solid var(--dsw-alias-border-l1);
 }
-.dshn-version-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 3px 2px;
-  font-size: 12px;
-  color: var(--dsw-alias-label-secondary);
+.dshn-version-line {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--dsw-alias-label-primary);
 }
-.dshn-version-when { flex: none; font-variant-numeric: tabular-nums; }
-.dshn-version-title {
-  flex: 1 1 auto;
+.dshn-version-meta {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--dsw-alias-label-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--dsw-alias-label-primary);
 }
-.dshn-version-chars { flex: none; font-variant-numeric: tabular-nums; opacity: 0.75; }
-.dshn-version-empty { padding: 4px 2px; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+.dshn-version-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-bg-layer-2);
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+/* A preview is read-only: the note's own actions do not belong over a past body. */
+.dshn-detail-bar[data-preview="true"] .dshn-detail-actions { visibility: hidden; }
 /* Notes / Trash: one control, two lists. */
 .dshn-view-seg {
   display: inline-flex;
@@ -8916,6 +8937,10 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       // A note's kept versions, read on demand: null means "not asked yet", [] means "none kept".
       const [versions, setVersions] = useState(null)
       const [versionsBusy, setVersionsBusy] = useState(false)
+      // Which kept version is in the pane: '' shows the note as it stands now.
+      const [versionPick, setVersionPick] = useState('')
+      const [versionBody, setVersionBody] = useState(null)
+      const [versionNote, setVersionNote] = useState('')
       // Notes, or the trash: one pane, two lists that never mix.
       const [view, setView] = useState('notes')
       const [trash, setTrash] = useState([])
@@ -8961,6 +8986,9 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       useEffect(() => {
         setEditing(false)
         setVersions(null)
+        setVersionPick('')
+        setVersionBody(null)
+        setVersionNote('')
       }, [selectedId])
 
       const groups = useMemo(() => {
@@ -9009,13 +9037,15 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         }
       }
 
-      /** Open or close the kept versions of the note in view. */
-      const toggleVersions = async () => {
+      /**
+       * The kept versions of the note in view.
+       *
+       * Opening them turns the left column into a list: the text as it stands now at the
+       * top, then every body a save replaced, newest first. Clicking one only *reads* it
+       * into the right pane — writing happens on an explicit restore, which asks first.
+       */
+      const loadVersions = async () => {
         if (selected === null) return
-        if (versions !== null) {
-          setVersions(null)
-          return
-        }
         setVersionsBusy(true)
         try {
           const result = await get(`/revisions?noteId=${encodeURIComponent(selected.id)}`)
@@ -9027,13 +9057,59 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         }
       }
 
+      const closeVersions = () => {
+        setVersions(null)
+        setVersionPick('')
+        setVersionBody(null)
+        setVersionNote('')
+      }
+
+      /** Open or close the list of kept versions. */
+      const toggleVersions = async () => {
+        if (selected === null) return
+        if (versions !== null) {
+          closeVersions()
+          return
+        }
+        setVersionPick('')
+        setVersionBody(null)
+        setVersionNote('')
+        await loadVersions()
+      }
+
+      /** Read one kept version into the pane; '' goes back to the live note. */
+      const previewVersion = async (stamp) => {
+        if (selected === null) return
+        if (stamp === '') {
+          setVersionPick('')
+          setVersionBody(null)
+          setVersionNote('')
+          return
+        }
+        setVersionPick(stamp)
+        setVersionBody(null)
+        setVersionNote('')
+        try {
+          const result = await get(
+            `/revision?noteId=${encodeURIComponent(selected.id)}&stamp=${encodeURIComponent(stamp)}`,
+          )
+          setVersionBody(String(result?.revision?.body ?? ''))
+        } catch {
+          setVersionNote(t.versionLoadFailed)
+        }
+      }
+
+      /** Put a kept version back; the body it replaces is itself kept first. */
       const restoreVersion = async (stamp) => {
         if (selected === null) return
         await action(async () => {
           await post('/revision/restore', { noteId: selected.id, stamp })
-          setVersions(null)
+          closeVersions()
         })
       }
+
+      const versionWhen = (version) =>
+        version.at === null || version.at === undefined ? String(version.stamp) : new Date(version.at).toLocaleString()
 
       /**
        * The trash, and what can be done to more than one note at a time.
@@ -9176,6 +9252,9 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         setMenu(null)
         if (trash.length > 0) setAsk({ kind: 'empty', ids: trash.map((note) => note.id) })
       }
+      const askRestore = (stamp) => {
+        if (stamp !== '') setAsk({ kind: 'version', ids: [stamp] })
+      }
 
       // The export is a print: the page as rendered is what goes to the printer, so the
       // PDF the dialog writes looks like the note and not like a second renderer's idea
@@ -9192,24 +9271,28 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         if (current.kind === 'delete') await removeMany(current.ids)
         if (current.kind === 'purge') await purgeMany(current.ids)
         if (current.kind === 'empty') await emptyAll()
+        if (current.kind === 'version') await restoreVersion(current.ids[0])
       }
 
       const askTitle = () => {
         if (ask === null) return ''
         if (ask.kind === 'delete') return t.confirmDeleteTitle(ask.ids.length)
         if (ask.kind === 'purge') return t.confirmPurgeTitle(ask.ids.length)
+        if (ask.kind === 'version') return t.versionAskTitle
         return t.confirmEmptyTitle(ask.ids.length)
       }
       const askBody = () => {
         if (ask === null) return ''
         if (ask.kind === 'delete') return t.confirmDeleteBody(ask.ids.length)
         if (ask.kind === 'purge') return t.confirmPurgeBody(ask.ids.length)
+        if (ask.kind === 'version') return t.versionAskBody
         return t.confirmEmptyBody(ask.ids.length)
       }
       const askGo = () => {
         if (ask === null) return ''
         if (ask.kind === 'delete') return t.confirmDeleteGo
         if (ask.kind === 'purge') return t.confirmPurgeGo
+        if (ask.kind === 'version') return t.versionRestore
         return t.confirmEmptyGo
       }
       // The names answer "which ones?" without opening each note first.
@@ -9248,6 +9331,58 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       }, [])
 
       const visibleTags = showAllTags ? tags : tags.slice(0, 10)
+
+      // The kept versions, as a list worth scrolling: the current text first, then every
+      // body a save replaced. A row only previews; the restore button is in the pane, and
+      // it asks before it writes.
+      const versionsPanel = h(
+        'div',
+        { className: 'dshn-list dshn-versions-list', role: 'list' },
+        h(
+          'div',
+          { className: 'dshn-row dshn-version-head' },
+          h('button', { type: 'button', className: 'dshn-btnm', onClick: () => closeVersions() }, t.versionsBack),
+          h('span', { className: 'dshn-grow' }),
+          h('span', { className: 'dshn-cap' }, versions === null ? '' : String(versions.length)),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            role: 'listitem',
+            className: 'dshn-item',
+            'data-active': String(versionPick === ''),
+            title: t.versionCurrent,
+            onClick: () => void previewVersion(''),
+          },
+          h('div', { className: 'dshn-version-line' }, t.versionCurrent),
+          h('div', { className: 'dshn-version-meta' }, t.chars((selected === null ? '' : selected.body ?? '').length)),
+        ),
+        versionsBusy
+          ? h('div', { className: 'dshn-empty' }, t.versionsLoading)
+          : versions !== null && versions.length === 0
+            ? h('div', { className: 'dshn-empty' }, t.versionsEmpty)
+            : (versions ?? []).map((version) =>
+                h(
+                  'button',
+                  {
+                    key: version.stamp,
+                    type: 'button',
+                    role: 'listitem',
+                    className: 'dshn-item',
+                    'data-active': String(versionPick === version.stamp),
+                    title: versionWhen(version),
+                    onClick: () => void previewVersion(version.stamp),
+                  },
+                  h('div', { className: 'dshn-version-line' }, versionWhen(version)),
+                  h(
+                    'div',
+                    { className: 'dshn-version-meta' },
+                    `${t.chars(version.chars)} · ${String(version.title ?? '')}`,
+                  ),
+                ),
+              ),
+      )
 
       const menuNode =
         menu === null
@@ -9506,7 +9641,9 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         h(
           'div',
           { className: 'dshn-body', 'data-collapsed': String(!listOpen), style: { '--dshn-list-width': listWidth + 'px' } },
-          h(
+          // The left column is either the notes or, while the versions are open, that
+          // note's history: one column, two lists that never show at the same time.
+          versions !== null ? versionsPanel : h(
             'div',
             { className: 'dshn-list', role: 'list', 'data-collapsed': String(!listOpen) },
             picked.length > 0
@@ -9705,7 +9842,7 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
                   null,
                   h(
                     'div',
-                    { className: 'dshn-detail-bar' },
+                    { className: 'dshn-detail-bar', 'data-preview': String(versionPick !== '') },
                     h('span', { className: 'dshn-detail-title', title: titleOf(selected, t) }, titleOf(selected, t)),
                     h('span', { className: 'dshn-grow' }),
                     h(
@@ -9810,28 +9947,32 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
                       ),
                     ),
                   ),
-                  // Kept versions, when asked for: a list of what this note used to say.
-                  versions === null
+                  // While an older body is in the pane, the note's own controls step aside:
+                  // editing or exporting the live note under a picture of the past is how
+                  // the wrong text gets written back.
+                  versionPick === ''
                     ? null
                     : h(
                         'div',
-                        { className: 'dshn-versions' },
-                        versions.length === 0
-                          ? h('div', { className: 'dshn-version-empty' }, t.versionsEmpty)
-                          : versions.map((version) =>
-                              h(
-                                'div',
-                                { className: 'dshn-version-row', key: version.stamp },
-                                h('span', { className: 'dshn-version-when' }, version.at === null ? version.stamp : new Date(version.at).toLocaleString()),
-                                h('span', { className: 'dshn-version-title' }, String(version.title ?? '')),
-                                h('span', { className: 'dshn-version-chars' }, `${version.chars}`),
-                                h(
-                                  'button',
-                                  { type: 'button', className: 'dshn-btnm', onClick: () => void restoreVersion(version.stamp) },
-                                  t.versionRestore,
-                                ),
-                              ),
-                            ),
+                        { className: 'dshn-version-banner' },
+                        h(
+                          'span',
+                          null,
+                          `${t.versionPreviewing} · ${versionWhen(
+                            (versions ?? []).find((version) => version.stamp === versionPick) ?? { stamp: versionPick },
+                          )}`,
+                        ),
+                        h('span', { className: 'dshn-grow' }),
+                        h(
+                          'button',
+                          { type: 'button', className: 'dshn-btnm', onClick: () => void previewVersion('') },
+                          t.versionBack,
+                        ),
+                        h(
+                          'button',
+                          { type: 'button', className: 'dshn-btnm dshn-danger', onClick: () => askRestore(versionPick) },
+                          t.versionRestore,
+                        ),
                       ),
                   // Editing reuses the capture components: source on the left, the laid-out
                   // result on the right, Structure / Cancel / Save in the toolbar.
@@ -9851,7 +9992,11 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
                     : h(
                         'div',
                         { className: 'dshn-detail-scroll' },
-                        h('div', { className: 'dshn-detail-body' }, renderNoteBody(selected.body ?? '')),
+                        versionPick === '' && versionBody === null
+                          ? h('div', { className: 'dshn-detail-body' }, renderNoteBody(selected.body ?? ''))
+                          : versionBody === null
+                            ? h('div', { className: 'dshn-empty', style: { margin: '24px 0' } }, versionNote === '' ? t.versionsLoading : versionNote)
+                            : h('div', { className: 'dshn-detail-body' }, renderNoteBody(versionBody)),
                   selected.tags.length > 0
                     ? h(
                         'div',

@@ -83,9 +83,11 @@
   (named by its content hash, deduplicated, served by the host) and the note keeps one `![](...)` line —
   a standalone image becomes a figure with the alt text as caption. Nothing is uploaded anywhere; the
   pictures join the backup like the notes do.
-- **The versions a save replaces**: with history on, the body a save overwrites is kept under
-  `history/<id>/`, up to a per-note limit (default 50, 1–500). History gains a clock button that lists
-  them and restores one — and restoring is itself undoable.
+- **The versions a save replaces, as a list you can walk**: with history on, the body a save
+  overwrites is kept under `history/<id>/`, up to a per-note limit (default 50, 1–500). History's clock
+  button turns the left column into that note's versions — the current text, then every older body —
+  and clicking one previews it in the pane. Restore writes it back behind a dialog, and is itself
+  undoable because the body it replaces is kept first.
 - **A note as a PDF**: History's detail bar exports the open note. The export is a print of the page as
   rendered — the note's own markup and the app's live stylesheets go into a hidden A4 frame, so type,
   tables and pictures come out as they are on screen — and the platform dialog's *Save as PDF* writes

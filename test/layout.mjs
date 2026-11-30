@@ -159,5 +159,13 @@ const headSource = await readFile(join(packageDir, 'src', 'head.js'), 'utf8')
 check('the print frame carries the app stylesheets', /document\.querySelectorAll\('style, link\[rel="stylesheet"\]'\)/.test(headSource), 'the print frame would lose the typography')
 check('the print frame is A4 portrait', /size: A4 portrait/.test(headSource), 'the sheet size or orientation drifted')
 
+// Versions are a list you walk: click reads, restore writes, and the way back is always open.
+check('the versions open as a list in the left column', /versions !== null \? versionsPanel : h\(/.test(panelSource), 'the versions still open as a strip under the note')
+check('a version row only reads the version', /onClick: \(\) => void previewVersion\(version\.stamp\)/.test(panelSource) && /restoreVersion\(version\.stamp\)/.test(panelSource) === false, 'clicking a version writes it back')
+check('the pane can go back to the latest text', /previewVersion\(''\)/.test(panelSource) && /versionBack/.test(panelSource), 'a preview has no way back')
+check('restoring a version asks first', /kind: 'version'/.test(panelSource) && /askRestore\(versionPick\)/.test(panelSource), 'a restore can overwrite the note without asking')
+check('a preview hides the note actions', /\[data-preview="true"\] \.dshn-detail-actions/.test(css), 'edit and export stay live over a past body')
+check('the versions list replaced the old strip', /dshn-version-row/.test(css) === false, 'the old version strip is still styled')
+
 console.log(failures === 0 ? '\nlayout contract holds' : `\n${failures} violation(s)`)
 process.exitCode = failures === 0 ? 0 : 1

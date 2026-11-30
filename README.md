@@ -192,9 +192,14 @@ ever removes files this engine wrote itself.
 History is local and independent of the backup: with *Keep versions* on, every
 save first writes the body it is about to replace into `<notebook>/history/<id>/`,
 named by the UTC instant (`20261111T101530-412.md`). Version count is capped per
-note, the newest are kept, and the clock button in the History tab opens the list
-with a restore per row — a restore records the version it replaces, so it is
-undoable too.
+note and the newest are kept.
+
+The clock button in the History tab turns the left column into that note's
+versions: the text as it stands now at the top, then every body a save replaced,
+newest first. Clicking a version only *reads* it into the right pane — the note's
+own buttons step aside and a banner says which instant is on screen, with *Back to
+latest* beside it. *Restore* writes it back, after a dialog, and is itself
+undoable: the body it replaces is kept as a version first.
 
 The WebDAV password is stored in plain text in `settings.json`, beside the notes,
 and the password field says so. There is no keychain to borrow here.
