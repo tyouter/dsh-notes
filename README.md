@@ -146,6 +146,22 @@ A note's title renders at 26px in the page. That is on purpose: the largest
 heading inside a body is 19px, so a title cannot be mistaken for the page's own
 first section.
 
+## Taking a note out: PDF
+
+The download button in the detail bar exports the note that is open. It prints —
+literally: the note's own markup goes into a hidden A4 frame together with the
+app's live stylesheets, so the sheet carries the same type, the same tables and
+the same pictures as the page, instead of a second renderer's idea of them. The
+platform print dialog opens with **Microsoft Print to PDF** selected; its *Save
+as PDF* writes the file, and the dialog's document title becomes the suggested
+filename.
+
+Two things come from the platform rather than the plugin: the dialog offers no
+print preview in this app, and it remembers the last orientation it was given, so
+set **Portrait** the first time if it comes up landscape. The sheet itself is
+declared `A4 portrait` with 16mm margins, and headings, tables, figures and list
+items are kept from splitting across a page break.
+
 ## Backup, and the versions you overwrote
 
 The plugin's settings page owns two things beyond the writing partner: where a

@@ -652,6 +652,14 @@
         if (trash.length > 0) setAsk({ kind: 'empty', ids: trash.map((note) => note.id) })
       }
 
+      // The export is a print: the page as rendered is what goes to the printer, so the
+      // PDF the dialog writes looks like the note and not like a second renderer's idea
+      // of it. The markup is taken from the live page for that reason.
+      const exportPdf = (note) => {
+        const body = document.querySelector('.dshn-detail .dshn-detail-body')
+        printNoteHtml(body === null ? '' : body.innerHTML, titleOf(note, t))
+      }
+
       const confirmAsk = async () => {
         const current = ask
         setAsk(null)
@@ -1234,6 +1242,22 @@
                           h('path', { d: 'M12 7v5l3 2' }),
                           h('path', { d: 'M3.5 12a8.5 8.5 0 1 0 2.6-6.1' }),
                           h('path', { d: 'M3 4.5V9h4.5' }),
+                        ),
+                      ),
+                      h(
+                        'button',
+                        {
+                          className: 'dshn-icon-btn',
+                          title: t.exportPdf,
+                          'aria-label': t.exportPdf,
+                          onClick: () => exportPdf(selected),
+                        },
+                        h(
+                          'svg',
+                          { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+                          h('path', { d: 'M12 4v10' }),
+                          h('path', { d: 'M8 10.5l4 4 4-4' }),
+                          h('path', { d: 'M5 19h14' }),
                         ),
                       ),
                       editing

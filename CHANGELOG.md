@@ -86,6 +86,10 @@
 - **The versions a save replaces**: with history on, the body a save overwrites is kept under
   `history/<id>/`, up to a per-note limit (default 50, 1–500). History gains a clock button that lists
   them and restores one — and restoring is itself undoable.
+- **A note as a PDF**: History's detail bar exports the open note. The export is a print of the page as
+  rendered — the note's own markup and the app's live stylesheets go into a hidden A4 frame, so type,
+  tables and pictures come out as they are on screen — and the platform dialog's *Save as PDF* writes
+  the file.
 - **The board hands the pane to the conversation**: a button in the chat header folds the dashboard away
   and back; the choice is remembered across reloads.
 - **The board's assistant can write**: it creates notes, appends to them and revises body, tags or

@@ -114,6 +114,7 @@
         resizeList: '拖动调整列表宽度',
     copyMarkdown: '复制 Markdown',
     copied: '已复制',
+    exportPdf: '导出 PDF',
     immersive: '沉浸模式',
     immersiveExit: '退出沉浸',
     immersiveFailed: '浏览器拒绝了全屏',
@@ -419,6 +420,7 @@
         resizeList: 'Drag to resize the note list',
     copyMarkdown: 'Copy Markdown',
     copied: 'Copied',
+    exportPdf: 'Export as PDF',
     immersive: 'Immersive',
     immersiveExit: 'Leave immersive',
     immersiveFailed: 'Fullscreen was refused',
@@ -2089,6 +2091,100 @@
     function renderNoteRest(text) {
       const { rest } = splitNoteTitle(text)
       return h('div', { className: 'dshn-md' }, renderMarkdown(rest))
+    }
+
+    /**
+     * Printing is the export.
+     *
+     * The browser is the only renderer that can reproduce a note exactly as it is on
+     * screen — the same type, the same tables, the same pictures — so exporting a PDF
+     * means printing the page. The note's own markup goes into a hidden A4 frame with
+     * the app's live stylesheets cloned into it, and `print()` on that frame opens the
+     * platform dialog whose "Save as PDF" writes the file. Nothing here re-renders or
+     * re-styles the note, which is what keeps the sheet identical to the page.
+     */
+    const PRINT_STYLE = [
+      '@page { size: A4 portrait; margin: 16mm 15mm; }',
+      'html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
+      'html, body { margin: 0; padding: 0; background: #fff; }',
+      '.dshn-print { max-width: none; }',
+      '.dshn-print > :first-child { margin-top: 0; }',
+      '.dshn-print h3, .dshn-print h4, .dshn-print h5, .dshn-print h6 { break-after: avoid; }',
+      '.dshn-print table, .dshn-print figure, .dshn-print blockquote, .dshn-print li { break-inside: avoid; }',
+      '.dshn-print .dshn-md-table-wrap { overflow: visible; }',
+      '.dshn-print img { max-width: 100%; break-inside: avoid; }',
+      '.dshn-print .dshn-md-image { border: 0; }',
+      '.dshn-print a { color: inherit; text-decoration: none; }',
+    ].join('\n')
+
+    /** The document title is the one string that is not already markup. */
+    function escapeTitle(text) {
+      return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+    }
+
+    /**
+     * Send `html` to the printer as an A4 sheet; the document title becomes the
+     * filename the dialog suggests. Returns false when there is nothing to print.
+     */
+    function printNoteHtml(html, docTitle) {
+      if (typeof html !== 'string' || html.trim() === '') return false
+      const frame = document.createElement('iframe')
+      frame.setAttribute('aria-hidden', 'true')
+      frame.setAttribute('tabindex', '-1')
+      frame.style.cssText =
+        'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;opacity:0;pointer-events:none;'
+      const lifeboat = setTimeout(() => frame.remove(), 300000)
+      const cleanup = () => {
+        clearTimeout(lifeboat)
+        frame.remove()
+      }
+      frame.addEventListener(
+        'load',
+        () => {
+          const doc = frame.contentDocument
+          if (doc === null) {
+            cleanup()
+            return
+          }
+          // The app's own stylesheets, cloned: hand-copying them here would drift from
+          // the page the user is looking at, which is the whole point of the export.
+          for (const node of document.querySelectorAll('style, link[rel="stylesheet"]')) {
+            doc.head.appendChild(node.cloneNode(true))
+          }
+          const extra = doc.createElement('style')
+          extra.textContent = PRINT_STYLE
+          doc.head.appendChild(extra)
+          // Pictures have to be decoded before the printer takes its snapshot.
+          const pictures = Array.from(doc.images).map((image) =>
+            image.complete
+              ? Promise.resolve()
+              : new Promise((done) => {
+                  image.addEventListener('load', done, { once: true })
+                  image.addEventListener('error', done, { once: true })
+                }),
+          )
+          void Promise.all(pictures).then(() => {
+            frame.contentWindow.addEventListener('afterprint', () => setTimeout(cleanup, 0), { once: true })
+            frame.contentWindow.focus()
+            frame.contentWindow.print()
+          })
+        },
+        { once: true },
+      )
+      frame.srcdoc = [
+        '<!doctype html><html><head><meta charset="utf-8">',
+        `<base href="${escapeTitle(document.baseURI)}">`,
+        `<title>${escapeTitle(docTitle)}</title>`,
+        '</head><body>',
+        `<div class="dshn-md dshn-print">${html}</div>`,
+        '</body></html>',
+      ].join('')
+      document.body.appendChild(frame)
+      return true
     }
 
     /**

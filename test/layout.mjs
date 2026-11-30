@@ -152,5 +152,12 @@ check('deleting opens a confirmation dialog', /askDelete\(\[selected\.id\]\)/.te
 check('the dialog names what it is about to delete', /const askNames = /.test(panelSource) && /dshn-modal-list/.test(css), 'the dialog does not list the notes')
 check('the two-click arming is gone', /dshn-armed/.test(css) === false && /setArmed/.test(panelSource) === false, 'a destructive control still arms instead of asking')
 
+// The export is a print of the page as it is rendered, not a second renderer.
+check('the detail pane can export a note as a PDF', /title: t\.exportPdf/.test(panelSource) && /onClick: \(\) => exportPdf\(selected\)/.test(panelSource), 'the export button is missing from the detail bar')
+check('the export prints the live markup', /const body = document\.querySelector\('\.dshn-detail \.dshn-detail-body'\)/.test(panelSource), 'the export re-renders the note instead of printing what is on screen')
+const headSource = await readFile(join(packageDir, 'src', 'head.js'), 'utf8')
+check('the print frame carries the app stylesheets', /document\.querySelectorAll\('style, link\[rel="stylesheet"\]'\)/.test(headSource), 'the print frame would lose the typography')
+check('the print frame is A4 portrait', /size: A4 portrait/.test(headSource), 'the sheet size or orientation drifted')
+
 console.log(failures === 0 ? '\nlayout contract holds' : `\n${failures} violation(s)`)
 process.exitCode = failures === 0 ? 0 : 1
