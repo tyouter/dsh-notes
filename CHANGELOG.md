@@ -12,6 +12,17 @@
   persona, auto-create, room size, voice, write-into-the-note). Legacy top-level keys are migrated on
   read. New routes live under `salon/*`; the old `voice/*` paths forward to them for one release.
 - Guests still speak into the note when `salon.writeNote` is on — the page remains the only container.
+- **A room, not a list**: the salon is fullscreen and drawn in CSS 3D — back wall, floor, a table and a
+  door. Everyone in the room is a figure with a name plate and a speech bubble; a summoned guest walks in
+  from the door, and someone who leaves walks back out. No new dependency, no WebGL.
+- **The host stages, it does not interview**: it defaults to silence, speaks only to introduce or when
+  addressed, and any line ending in a question mark is dropped. A person the author names is created and
+  answers even when other guests are already seated — the old rule that forbade summoning into a full
+  room is gone.
+- **A guest has to hit the author's word**: the first clause must use one of the words just said (or point
+  at the exact person, place, number), give one concrete thing, and stop. A remark that shares nothing
+  with the author's line gets exactly one retry; if the line is filler, silence still wins.
+- The plan is honest about its shape again: `seat` carries ids and `speak` carries `{id, directive}`.
 
 ## 1.2.0 — the salon, and a notebook that remembers (2026-11-30)
 

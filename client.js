@@ -5045,95 +5045,163 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
     const SALON_ROOM_MAX = 5
     const SALON_HEAR_MS = 2000
 
-    const SALON_STYLES = `
+      const SALON_STYLES = `
       .dshn-salon-mask {
-        position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
-        padding: 24px; background: color-mix(in srgb, var(--dsw-alias-bg-base) 76%, transparent);
-        backdrop-filter: blur(10px);
+        position: fixed; inset: 0; z-index: 90; display: flex; padding: 0;
+        background: var(--dsw-alias-bg-base);
       }
       .dshn-salon {
-        position: relative; display: flex; flex-direction: column; width: min(900px, 100%);
-        height: min(760px, 100%); overflow: hidden; border-radius: 18px;
-        border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base);
-        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.38);
+        position: relative; display: flex; flex-direction: column; width: 100%; height: 100%;
+        padding-top: 42px;
+        overflow: hidden; background:
+          radial-gradient(120% 80% at 50% 108%, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 88%, transparent), transparent 62%),
+          radial-gradient(90% 70% at 50% -10%, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 72%, transparent), transparent 68%),
+          var(--dsw-alias-bg-base);
       }
       .dshn-salon-head {
-        display: flex; align-items: center; justify-content: space-between; gap: 16px;
-        padding: 18px 22px 14px; border-bottom: 1px solid var(--dsw-alias-border-l1);
+        position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        padding: 16px 22px 12px;
       }
-      .dshn-salon-title { font-size: 17px; font-weight: 650; color: var(--dsw-alias-label-primary); letter-spacing: 0.01em; }
-      .dshn-salon-sub { margin-top: 4px; font-size: 12.5px; color: var(--dsw-alias-label-secondary); }
+      .dshn-salon-title { font-size: 15px; font-weight: 620; color: var(--dsw-alias-label-primary); letter-spacing: 0.02em; }
+      .dshn-salon-sub { margin-top: 3px; font-size: 12px; color: var(--dsw-alias-label-secondary); opacity: 0.8; }
       .dshn-salon-head-actions { display: flex; gap: 6px; }
       .dshn-salon-icon {
-        display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
-        border-radius: 9px; border: 1px solid transparent; background: transparent; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+        border-radius: 10px; border: 1px solid transparent; background: transparent; cursor: pointer;
         color: var(--dsw-alias-label-secondary); font-size: 16px; line-height: 1;
       }
       .dshn-salon-icon:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
-      .dshn-salon-stage {
-        display: flex; align-items: flex-end; justify-content: center; gap: 26px;
-        padding: 22px 22px 14px; background:
-          radial-gradient(120% 90% at 50% 0%, var(--dsw-alias-bg-layer-2), transparent 70%);
+
+      /* ---- the room: a box with depth, built from planes, not from a canvas ---- */
+      .dshn-salon-scene {
+        position: relative; flex: 1; min-height: 0; overflow: hidden;
+        perspective: 1000px; perspective-origin: 50% 42%;
       }
-      .dshn-salon-person { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 92px; }
-      .dshn-salon-avatar {
-        position: relative; display: flex; align-items: center; justify-content: center;
-        width: 54px; height: 54px; border-radius: 50%; font-size: 18px; font-weight: 620;
-        color: #fff; letter-spacing: 0.02em; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-        transition: transform 160ms ease, box-shadow 160ms ease;
+      .dshn-salon-backwall {
+        position: absolute; left: 6%; right: 6%; top: 4%; bottom: 30%;
+        border-radius: 10px 10px 2px 2px;
+        background:
+          linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 70%, transparent), transparent 78%),
+          radial-gradient(70% 60% at 50% 30%, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 60%, transparent), transparent 70%);
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 60%, transparent);
+        transform: translateZ(-320px) scale(1.06);
       }
-      .dshn-salon-person.talking .dshn-salon-avatar { transform: translateY(-2px) scale(1.04); box-shadow: 0 0 0 3px var(--dsw-alias-bg-base), 0 0 0 5px currentColor; }
-      .dshn-salon-person.host .dshn-salon-avatar { background: var(--dsw-alias-brand-primary); color: var(--dsw-alias-bg-base); }
-      .dshn-salon-name {
-        max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        font-size: 12px; color: var(--dsw-alias-label-secondary);
+      .dshn-salon-floor {
+        position: absolute; left: -24%; right: -24%; bottom: -12%; height: 62%;
+        background:
+          linear-gradient(180deg, transparent, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 42%, transparent) 44%, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 74%, transparent));
+        clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%);
+        transform: translateZ(-40px);
+        border-top: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 55%, transparent);
       }
-      .dshn-salon-room {
-        display: flex; align-items: baseline; gap: 10px; padding: 0 22px 12px;
-        font-size: 12px; color: var(--dsw-alias-label-secondary);
+      .dshn-salon-table {
+        position: absolute; left: 50%; bottom: 16%; width: min(560px, 62%); height: 150px;
+        transform: translate(-50%, 0) rotateX(66deg) translateZ(-30px);
+        border-radius: 50%;
+        background: radial-gradient(60% 60% at 50% 40%, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 92%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-1) 60%, transparent) 72%);
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 60%, transparent);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
       }
-      .dshn-salon-room-names { color: var(--dsw-alias-label-primary); opacity: 0.8; }
-      .dshn-salon-lines { flex: 1; overflow-y: auto; padding: 4px 22px 16px; display: flex; flex-direction: column; gap: 12px; }
-      .dshn-salon-empty { margin-top: 18px; font-size: 13px; color: var(--dsw-alias-label-secondary); }
-      .dshn-salon-line { display: flex; gap: 10px; max-width: 86%; }
-      .dshn-salon-line.author { align-self: flex-end; flex-direction: row-reverse; }
-      .dshn-salon-dot {
-        flex: none; display: inline-flex; align-items: center; justify-content: center;
-        width: 26px; height: 26px; border-radius: 50%; font-size: 11px; font-weight: 620;
-        color: #fff; margin-top: 2px;
+      .dshn-salon-door {
+        position: absolute; left: 9%; bottom: 20%; width: 96px; height: 168px;
+        transform: rotateY(24deg) translateZ(-150px);
+        border-radius: 6px 6px 0 0; border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 50%, transparent);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 70%, transparent), transparent 85%);
+        box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);
       }
-      .dshn-salon-bubble {
-        padding: 9px 13px; border-radius: 12px; border: 1px solid var(--dsw-alias-border-l1);
-        background: var(--dsw-alias-bg-layer-1); font-size: 13.5px; line-height: 1.65;
-        color: var(--dsw-alias-label-primary); white-space: pre-wrap; overflow-wrap: anywhere;
+      .dshn-salon-door::after {
+        content: ''; position: absolute; inset: 8px 8px 0; border-radius: 4px 4px 0 0;
+        background: radial-gradient(70% 50% at 50% 22%, color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, transparent), transparent 72%);
+        opacity: 0.5;
       }
-      .dshn-salon-line.author .dshn-salon-bubble { background: var(--dsw-alias-bg-layer-2); }
-      .dshn-salon-who { margin-bottom: 4px; font-size: 11.5px; color: var(--dsw-alias-label-secondary); }
-      .dshn-salon-line.author .dshn-salon-who { text-align: right; }
+
+      /* ---- figures: people, not list rows ---- */
+      .dshn-figure {
+        position: absolute; left: 50%; bottom: 21%;
+        transform: translateX(calc(-50% + var(--x, 0px))) translateZ(var(--z, 0px)) scale(var(--s, 1));
+        transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 420ms ease, filter 300ms ease;
+        display: flex; flex-direction: column; align-items: center; gap: 8px;
+        animation: dshn-figure-in 680ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      @keyframes dshn-figure-in {
+        from { opacity: 0; transform: translateX(calc(-50% + var(--door-x, -420px))) translateZ(-260px) scale(0.82); }
+        to   { opacity: 1; transform: translateX(calc(-50% + var(--x, 0px))) translateZ(var(--z, 0px)) scale(var(--s, 1)); }
+      }
+      .dshn-figure.leaving { opacity: 0; filter: blur(2px); transform: translateX(calc(-50% + var(--door-x, -420px))) translateZ(-240px) scale(0.8); pointer-events: none; }
+      .dshn-figure.host { bottom: 46%; z-index: 1; }
+      .dshn-figure.self { bottom: 3%; z-index: 6; }
+      .dshn-figure-body {
+        position: relative; display: flex; align-items: flex-start; justify-content: center;
+        width: calc(96px * var(--s, 1)); height: calc(118px * var(--s, 1));
+      }
+      .dshn-figure-shoulders {
+        position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+        width: 78px; height: 62px; border-radius: 38px 38px 10px 10px;
+        background: linear-gradient(180deg, hsl(var(--hue, 220) 30% 34%), hsl(var(--hue, 220) 26% 22%));
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
+      }
+      .dshn-figure-head {
+        position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
+        width: 54px; height: 54px; border-radius: 50%; margin-top: 4px;
+        background: hsl(var(--hue, 220) 34% 30%); color: #fff; font-size: 17px; font-weight: 620;
+        border: 1px solid color-mix(in srgb, #fff 16%, transparent);
+        box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.28), 0 8px 22px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+      .dshn-figure-head img { width: 100%; height: 100%; object-fit: cover; }
+      .dshn-figure.host .dshn-figure-head { background: linear-gradient(180deg, var(--dsw-alias-brand-primary), color-mix(in srgb, var(--dsw-alias-brand-primary) 70%, #000)); color: var(--dsw-alias-bg-base); }
+      .dshn-figure.self .dshn-figure-head { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); }
+      .dshn-figure-name {
+        max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        padding: 2px 8px; border-radius: 999px; font-size: 11.5px;
+        background: color-mix(in srgb, var(--dsw-alias-bg-base) 66%, transparent);
+        color: var(--dsw-alias-label-secondary); backdrop-filter: blur(6px);
+      }
+      .dshn-figure.talking .dshn-figure-head { box-shadow: 0 0 0 2px var(--dsw-alias-bg-base), 0 0 0 4px hsl(var(--hue, 220) 52% 58%), 0 10px 26px rgba(0, 0, 0, 0.36); }
+      .dshn-figure.talking .dshn-figure-name { color: var(--dsw-alias-label-primary); }
+      .dshn-figure-bubble {
+        position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+        width: max-content; max-width: 300px; padding: 10px 13px; border-radius: 14px;
+        background: color-mix(in srgb, var(--dsw-alias-bg-base) 88%, transparent);
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 80%, transparent);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36); backdrop-filter: blur(10px);
+        font-size: 13px; line-height: 1.6; color: var(--dsw-alias-label-primary);
+        white-space: pre-wrap; overflow-wrap: anywhere; animation: dshn-bubble-in 260ms ease both;
+      }
+      .dshn-figure-bubble.self { background: var(--dsw-alias-bg-layer-2); }
+      @keyframes dshn-bubble-in { from { opacity: 0; transform: translateX(-50%) translateY(6px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
       .dshn-salon-status {
-        min-height: 18px; padding: 0 22px 8px; font-size: 12px; color: var(--dsw-alias-label-secondary);
+        position: absolute; left: 22px; bottom: 84px; z-index: 5;
+        max-width: 46%; font-size: 12px; color: var(--dsw-alias-label-secondary);
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
       }
       .dshn-salon-compose {
-        display: flex; align-items: center; gap: 10px; padding: 12px 18px 16px;
-        border-top: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1);
+        position: relative; z-index: 7; display: flex; align-items: center; gap: 10px;
+        margin: 0 auto 22px; padding: 10px 12px; width: min(760px, calc(100% - 44px));
+        border-radius: 16px; border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 80%, transparent);
+        background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 86%, transparent);
+        backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
       }
       .dshn-salon-mic {
         flex: none; display: inline-flex; align-items: center; justify-content: center;
-        width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 15px;
+        width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 15px;
         border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base);
         color: var(--dsw-alias-label-primary);
       }
-      .dshn-salon-mic.on { background: var(--dsw-alias-state-success-primary); border-color: transparent; color: var(--dsw-alias-bg-base); }
+      .dshn-salon-mic.on { background: var(--dsw-alias-state-success-primary); border-color: transparent; color: var(--dsw-alias-bg-base); animation: dshn-mic-pulse 1.6s ease infinite; }
+      @keyframes dshn-mic-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dsw-alias-state-success-primary) 45%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
       .dshn-salon-input {
-        flex: 1; min-width: 0; height: 38px; padding: 0 14px; border-radius: 10px;
+        flex: 1; min-width: 0; height: 40px; padding: 0 14px; border-radius: 11px;
         border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base);
         color: var(--dsw-alias-label-primary); font-size: 13.5px; outline: none;
       }
       .dshn-salon-input:focus { border-color: var(--dsw-alias-border-l2); }
       .dshn-salon-sheet {
-        position: absolute; top: 62px; right: 16px; width: 300px; padding: 14px;
+        position: absolute; top: 58px; right: 18px; width: 320px; padding: 14px; z-index: 8;
         border-radius: 14px; border: 1px solid var(--dsw-alias-border-l1);
-        background: var(--dsw-alias-bg-layer-1); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.34); z-index: 2;
+        background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 94%, transparent);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.34); backdrop-filter: blur(14px);
       }
       .dshn-salon-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; }
       .dshn-salon-row-label { font-size: 13px; color: var(--dsw-alias-label-primary); }
@@ -5145,12 +5213,16 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       }
       .dshn-salon-seg button.on { background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
       .dshn-salon-send {
-        flex: none; height: 38px; padding: 0 16px; border-radius: 10px; cursor: pointer;
+        flex: none; height: 40px; padding: 0 16px; border-radius: 11px; cursor: pointer;
         border: 1px solid transparent; background: var(--dsw-alias-brand-primary);
         color: var(--dsw-alias-bg-base); font-size: 13px; font-weight: 600;
       }
       .dshn-salon-send:disabled { opacity: 0.4; cursor: default; }
       .dshn-salon-sheet select { margin: 4px 0 6px; width: 100%; }
+      .dshn-salon-empty {
+        position: absolute; left: 50%; top: 54%; transform: translateX(-50%); z-index: 2;
+        font-size: 13px; color: var(--dsw-alias-label-secondary); opacity: 0.72; text-align: center;
+      }
     `
 
     /** The salon's own stylesheet, mounted once per room. */
@@ -5170,7 +5242,7 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       if (text === '') return '·'
       if (/^[A-Za-z]/.test(text)) {
         const words = text.split(/\s+/).filter(Boolean)
-        return (words.length > 1 ? words[0][0] + words[1][0] : text.slice(0, 2)).toUpperCase()
+        return (words.length > 1 ? words[0][0] + words[1][0] : words[0][0]).toUpperCase()
       }
       return text.slice(0, 1)
     }
@@ -5180,6 +5252,24 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       let sum = 7
       for (let i = 0; i < text.length; i += 1) sum = (sum * 31 + text.charCodeAt(i)) % 360
       return sum
+    }
+
+    /**
+     * Where a guest stands: an arc in front of the table, facing the author.
+     *
+     * Pure arithmetic, so the room has depth without a rendering library — x moves them sideways,
+     * z is how far back they sit, and the scale shrinks with distance. The door is off to the left,
+     * which is where the entrance animation starts and where a dismissal walks them back to.
+     */
+    function salonSeat(index, total) {
+      const span = 44
+      const angle = total <= 1 ? 0 : -span + (2 * span * index) / (total - 1)
+      const rad = (angle * Math.PI) / 180
+      const radius = total <= 2 ? 190 : 280
+      const x = Math.round(Math.sin(rad) * radius)
+      const z = Math.round(-Math.cos(rad) * 120 - 30)
+      const s = Math.round((0.9 + 0.1 * Math.cos(rad)) * 1000) / 1000
+      return { x, z, s }
     }
 
     /**
@@ -5204,12 +5294,14 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       const [notice, setNotice] = useState('')
       const [input, setInput] = useState('')
       const [sheet, setSheet] = useState(false)
+      const [leaving, setLeaving] = useState([])
       const generation = useRef(0)
       const roomRef = useRef([])
       const planRef = useRef(null)
       const memory = useRef({})
       const micRef = useRef({ stream: null, ctx: null, analyser: null, recorder: null, chunks: [], startedAt: 0, lastLoudAt: 0, timer: 0, abort: null, stopped: false, committing: false, pending: '' })
       const listRef = useRef(null)
+      const noticeTimer = useRef(0)
 
       useEffect(() => {
         let cancelled = false
@@ -5237,7 +5329,14 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         area.scrollTop = area.scrollHeight
       }, [lines.length])
 
-      const say = (text) => setNotice(String(text ?? ''))
+      const say = (text) => {
+        setNotice(String(text ?? ''))
+        if (noticeTimer.current !== 0) clearTimeout(noticeTimer.current)
+        noticeTimer.current = setTimeout(() => {
+          noticeTimer.current = 0
+          setNotice('')
+        }, 4200)
+      }
 
       const push = (who, name, text) => {
         setLines((current) => [...current, { key: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, who, name, text }])
@@ -5477,8 +5576,9 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
             seated: roomRef.current,
             current: planRef.current,
           })
-        } catch {
+        } catch (error) {
           plan = null
+          say(String(error?.message ?? '').slice(0, 120))
         } finally {
           if (generation.current === mine) setBusy('')
         }
@@ -5497,6 +5597,12 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         const created = plan.create?.persona ?? plan.created ?? null
         if (created !== null && created !== undefined && created.id !== undefined) next.add(String(created.id))
         const ids = [...next].slice(0, SALON_ROOM_MAX)
+        // Anyone who is no longer seated walks back to the door before they vanish.
+        const removed = roomRef.current.filter((id) => !ids.includes(String(id))).map(String)
+        if (removed.length > 0) {
+          setLeaving((current) => [...new Set([...current, ...removed])])
+          setTimeout(() => setLeaving((current) => current.filter((id) => !removed.includes(String(id)))), 700)
+        }
         roomRef.current = ids
         setSeated(ids)
         if (created !== null && created !== undefined && created.id !== undefined) {
@@ -5533,8 +5639,9 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
               directive: String(guest.directive ?? directives[guest.id] ?? ''),
               discussion: history,
             })
-          } catch {
+          } catch (error) {
             answer = null
+            say(String(error?.message ?? 'remark failed').slice(0, 120))
           }
           if (generation.current !== mine) return
           setBusy('')
@@ -5600,13 +5707,54 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       }
 
       const rooms = seated.map((id) => people.find((entry) => entry.id === id)).filter((entry) => entry !== undefined)
+      const leavingRooms = leaving
+        .filter((id) => !seated.includes(String(id)))
+        .map((id) => people.find((entry) => entry.id === id))
+        .filter((entry) => entry !== undefined)
+
+      // A bubble hangs over whoever said the last line — nobody carries a transcript around the room.
+      const lastBubble = (who) => {
+        for (let index = lines.length - 1; index >= Math.max(0, lines.length - 4); index -= 1) {
+          if (lines[index].who === who) return lines[index]
+        }
+        return null
+      }
+
+      const figureOf = ({ key, who, name, hue, host, self, x, z, s, talking, walking, portrait }) => {
+        const bubble = lastBubble(who)
+        const classes = ['dshn-salon-person', 'dshn-figure']
+        if (host === true) classes.push('host')
+        if (self === true) classes.push('self')
+        if (talking === true) classes.push('talking')
+        if (walking === true) classes.push('leaving')
+        return h(
+          'div',
+          {
+            key,
+            className: classes.join(' '),
+            style: { '--x': `${x}px`, '--z': `${z}px`, '--s': s, '--hue': hue ?? 220, '--door-x': '-460px' },
+          },
+          bubble === null ? null : h('div', { className: self === true ? 'dshn-figure-bubble self' : 'dshn-figure-bubble' }, bubble.text),
+          h(
+            'div',
+            { className: 'dshn-figure-body' },
+            h('div', { className: 'dshn-figure-shoulders' }),
+            h(
+              'div',
+              { className: 'dshn-figure-head' },
+              typeof portrait === 'string' && portrait !== '' ? h('img', { src: portrait, alt: name }) : salonInitials(name),
+            ),
+          ),
+          h('div', { className: 'dshn-figure-name' }, name),
+        )
+      }
       const status =
-        notice !== ''
-          ? notice
+        busy !== ''
+          ? t0.salonBusy
           : transcribing
             ? t0.salonTranscribing
-            : busy !== ''
-              ? t0.salonBusy
+            : notice !== ''
+              ? notice
               : listening
                 ? t0.salonListening
                 : heard !== ''
@@ -5651,60 +5799,51 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
           sheet ? sheetBody() : null,
           h(
             'div',
-            { className: 'dshn-salon-stage' },
-            h(
-              'div',
-              { className: busy === 'host' || speaking === 'host' ? 'dshn-salon-person host talking' : 'dshn-salon-person host' },
-              h('div', { className: 'dshn-salon-avatar' }, salonInitials(t0.convenorName)),
-              h('div', { className: 'dshn-salon-name' }, t0.convenorName),
+            { className: 'dshn-salon-scene' },
+            h('div', { className: 'dshn-salon-backwall' }),
+            h('div', { className: 'dshn-salon-door' }),
+            h('div', { className: 'dshn-salon-floor' }),
+            h('div', { className: 'dshn-salon-table' }),
+            figureOf({
+              key: 'host',
+              who: 'host',
+              name: t0.convenorName,
+              host: true,
+              x: 0,
+              z: -300,
+              s: 0.84,
+              talking: busy === 'host' || speaking === 'host',
+            }),
+            rooms.map((entry, index) => {
+              const seat = salonSeat(index, rooms.length)
+              return figureOf({
+                key: entry.id,
+                who: entry.id,
+                name: salonName(entry, lang),
+                hue: salonHue(entry.id),
+                portrait: entry.portrait,
+                x: seat.x,
+                z: seat.z,
+                s: seat.s,
+                talking: busy === entry.id || speaking === entry.id,
+              })
+            }),
+            leavingRooms.map((entry) =>
+              figureOf({
+                key: `leaving-${entry.id}`,
+                who: entry.id,
+                name: salonName(entry, lang),
+                hue: salonHue(entry.id),
+                x: -460,
+                z: -120,
+                s: 0.78,
+                walking: true,
+              }),
             ),
-            rooms.map((entry) =>
-              h(
-                'div',
-                { key: entry.id, className: busy === entry.id || speaking === entry.id ? 'dshn-salon-person talking' : 'dshn-salon-person' },
-                h(
-                  'div',
-                  {
-                    className: 'dshn-salon-avatar',
-                    style: { background: `hsl(${salonHue(entry.id)} 42% 34%)`, color: '#fff' },
-                  },
-                  salonInitials(salonName(entry, lang)),
-                ),
-                h('div', { className: 'dshn-salon-name' }, salonName(entry, lang)),
-              ),
-            ),
-          ),
-          h(
-            'div',
-            { className: 'dshn-salon-room' },
-            h('span', null, t0.salonRoom),
-            h('span', { className: 'dshn-salon-room-names' }, rooms.length === 0 ? t0.salonNobody : rooms.map((entry) => salonName(entry, lang)).join(' · ')),
-          ),
-          h(
-            'div',
-            { className: 'dshn-salon-lines', ref: listRef },
-            lines.length === 0
+            figureOf({ key: 'self', who: 'author', name: t0.salonYou, self: true, x: 0, z: 120, s: 0.82 }),
+            rooms.length === 0
               ? h('div', { className: 'dshn-salon-empty' }, t0.salonEmpty)
-              : lines.map((line) =>
-                  h(
-                    'div',
-                    { key: line.key, className: line.who === 'author' ? 'dshn-salon-line author' : 'dshn-salon-line' },
-                    h(
-                      'span',
-                      {
-                        className: 'dshn-salon-dot',
-                        style:
-                          line.who === 'author'
-                            ? { background: 'var(--dsw-alias-label-secondary)' }
-                            : line.who === 'host'
-                              ? { background: 'var(--dsw-alias-brand-primary)', color: 'var(--dsw-alias-bg-base)' }
-                              : { background: `hsl(${salonHue(line.who)} 42% 34%)` },
-                      },
-                      salonInitials(line.name),
-                    ),
-                    h('div', null, h('div', { className: 'dshn-salon-who' }, line.name), h('div', { className: 'dshn-salon-bubble' }, line.text)),
-                  ),
-                ),
+              : null,
           ),
           h('div', { className: 'dshn-salon-status' }, status),
           h(

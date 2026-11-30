@@ -32,6 +32,7 @@ import {
 } from '../lib/personas.js'
 import { DEFAULT_SETTINGS, SettingsStore, normalizeSettings } from '../lib/settings.js'
 import { buildConvenePrompt, convene, normalizePlan, parseConvene } from '../lib/convene.js'
+import { hitsAuthor } from '../lib/personas.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const vault = join(here, '.host-vault')
@@ -631,6 +632,23 @@ await rm(tokenVault, { recursive: true, force: true })
   const listen = normalizePlan({ mode: 'listen', timing: 'now', seat: [] }, BUILTIN_PERSONAS)
   check('a listening turn says nothing', listen.mode === 'listen' && listen.timing === 'pause')
 
+  // A host that interviews the author has misunderstood its job: whatever it asked is dropped and the
+  // turn falls back to silence instead of turning the salon into a form.
+  const interview = normalizePlan({ mode: 'host', say: '你要的是他本人，还是他那种写法？', seat: [] }, BUILTIN_PERSONAS)
+  check('the host may not ask the author a question', interview.say === '' && interview.mode === 'listen')
+
+  // Naming someone who is not in the catalogue while others are seated must still create them; the
+  // old plan silently dropped `create` whenever the room was occupied, which is why 策兰 never arrived.
+  const latecomer = normalizePlan(
+    { mode: 'reply', seat: [{ id: 'jobs', directive: '接住 hello' }], create: { name: '策兰', field: '诗人', why: '作者点名' } },
+    BUILTIN_PERSONAS,
+    { excerpt: '请叫策兰' },
+  )
+  check('a named newcomer can be created while the room is occupied', latecomer.create?.name === '策兰')
+
+  check('a remark about the topic does not hit the author', hitsAuthor('现代诗先得在声音上站住。', 'hello') === false)
+  check('a remark that uses the author’s word hits it', hitsAuthor('你说 hello，我先接这个。', 'hello') === true)
+
   check('a plan wrapped in prose is read', parseConvene('好：{"mode":"reply","timing":"now","seat":[]}')?.mode === 'reply')
   check('garbage is refused', parseConvene('no plan here') === null)
 
@@ -652,8 +670,8 @@ await rm(tokenVault, { recursive: true, force: true })
     },
     { excerpt: '要不要给这个产品加语音。', maxGuests: 3 },
   )
-  check('the plan is resolved to real personas', seated.seat.length === 1 && seated.seat[0].id === 'jobs')
-  check('the convenor passes its directive through', seated.directives.jobs === '一句话砍掉一半')
+  check('the plan is resolved to real ids', seated.seat.length === 1 && seated.seat[0] === 'jobs')
+  check('the convenor passes its directive through', seated.speak[0]?.id === 'jobs' && seated.speak[0]?.directive === '一句话砍掉一半' && seated.directives.jobs === '一句话砍掉一半')
 
   const keptRun = await convene(
     { generate: scripted(['{"keep":true}']), config: {}, store, logger: { warn() {}, info() {} } },
@@ -674,7 +692,7 @@ await rm(tokenVault, { recursive: true, force: true })
     { excerpt: '明朝的财政。', maxGuests: 3 },
   )
   check('an empty room may be filled by writing a guest', made.seat.length === 1 && made.created && made.created.origin === 'auto')
-  check('the written guest gets its errand', typeof made.directives[made.seat[0].id] === 'string' && made.directives[made.seat[0].id] !== '')
+  check('the written guest gets its errand', made.seat[0] === made.created.id && made.speak[0]?.id === made.created.id && typeof made.speak[0]?.directive === 'string' && made.speak[0].directive !== '')
   await rm(root, { recursive: true, force: true })
 }
 
@@ -706,7 +724,7 @@ await rm(tokenVault, { recursive: true, force: true })
   check('what was ignored is shown back to it', learning.system.includes('不要再提同类') && learning.system.includes('先定义一下'))
   check('a silence streak asks for more silence', /连续 2 次选择沉默/.test(learning.system))
   check('a long stretch of speech discourages interruption', /不要打断他/.test(learning.system))
-  check('it is told not to become a nuisance', /宁可十次沉默/.test(learning.system))
+  check('it is told not to become a nuisance', /纯语气词/.test(learning.system) && /SKIP/.test(learning.system))
 }
 
 {
