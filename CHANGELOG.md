@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **Dictation is dictation again**: the recorder only turns speech into text and types it at the
+  caret. Nothing is decided, nobody is summoned, and the footer strip shows status only.
+- **The salon is its own room**: a separate button on the capture page opens a real room — the host
+  and the guests as avatars, their lines as bubbles, and `speechSynthesis` speaking each line aloud.
+  The room has its own microphone and its own two-second silence gate, so the two features never
+  fight over one recorder.
+- **One setting section each**: `settings.json` now has a `salon` block (enable, automatic or pinned
+  persona, auto-create, room size, voice, write-into-the-note). Legacy top-level keys are migrated on
+  read. New routes live under `salon/*`; the old `voice/*` paths forward to them for one release.
+- Guests still speak into the note when `salon.writeNote` is on — the page remains the only container.
+
 ## 1.2.0 — the salon, and a notebook that remembers (2026-11-30)
 
 - The capture page no longer asks who should listen: it shows who is in the room and nothing else.

@@ -291,6 +291,25 @@ try {
   check('settings read hides the password too', readSettings.json?.data?.settings?.sync?.password === '')
   check('history defaults travel with the settings', readSettings.json?.data?.settings?.history?.keep === true)
 
+  // ---- the salon's own routes ----
+  const salonState = await call('GET', 'salon/state')
+  check(
+    'the salon opens with its own settings',
+    salonState.json?.data?.settings?.mode === 'auto' && salonState.json?.data?.settings?.maxGuests === 3,
+    JSON.stringify(salonState.json?.data?.settings),
+  )
+  check('the salon opens with a library', Array.isArray(salonState.json?.data?.personas) && salonState.json.data.personas.length >= 4)
+  const roomPatch = await call('POST', 'settings', { settings: { salon: { maxGuests: 2, tts: false } } })
+  check(
+    'the salon switches save without touching the backup password',
+    roomPatch.json?.data?.settings?.salon?.maxGuests === 2 &&
+      roomPatch.json?.data?.settings?.salon?.tts === false &&
+      roomPatch.json?.data?.settings?.sync?.passwordSet === true,
+    JSON.stringify(roomPatch.json?.data?.settings),
+  )
+  const legacyPersonas = await call('GET', 'voice/personas')
+  check('the pre-split voice path still answers', Array.isArray(legacyPersonas.json?.data?.personas))
+
   // No engine is attached in this harness: the routes must say so rather than pretend.
   const syncState = await call('GET', 'sync/state')
   check('sync/state answers without an engine', syncState.json?.ok === true && typeof syncState.json?.data?.sync === 'object')

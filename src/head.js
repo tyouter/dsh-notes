@@ -146,6 +146,35 @@
     convenorThinking: '召唤师在看这一桌…',
     convenorName: '召唤师',
     personaWhy: '它只在你停下来时偶尔插一句，写成一段引用；喊它的名字再加一句求意见的话，它就会答。',
+    salonTitle: '会客厅',
+    salonSubtitle: '说话就好；屋里的人会自己接话',
+    salonRoom: '在座',
+    salonNobody: '还没有人',
+    salonEmpty: '屋里还没有声音。说一句话，或者写下第一句。',
+    salonInput: '说一句，或写一句',
+    salonSend: '送入会客厅',
+    salonSettings: '会客厅设置',
+    salonClose: '收起',
+    salonHint: '点麦克风说话；说完停两秒，屋里才会接话。',
+    salonListening: '在听…',
+    salonTranscribing: '正在转写…',
+    salonBusy: '屋里正在回应…',
+    salonHeard: '刚才听到：',
+    salonOff: '会客厅已关闭。先在设置里打开。',
+    salonMicOn: '开始说话',
+    salonMicOff: '停下',
+    salonMicDenied: '麦克风没有打开。',
+    salonYou: '你',
+    salonEnable: '启用会客厅',
+    salonMode: '谁在座',
+    salonAuto: '自动',
+    salonManual: '指定',
+    salonAutoHint: '让召唤师按你写的内容请人。',
+    salonManualHint: '固定请下面这一位。',
+    salonPersona: '指定人格',
+    salonNone: '不指定',
+    salonTts: '让客人说出来',
+    salonWrite: '把话写进正文',
     settingsTitle: '写作伙伴',
     settingsIntro: '谁在场、怎么选，都在这里定。写的时候它不打断你，只在停顿处说一句。',
     settingsEnabled: '启用写作伙伴',
@@ -459,6 +488,35 @@
     convenorThinking: 'The host is looking at the room…',
     convenorName: 'Host',
     personaWhy: 'It speaks only when you pause, as a quoted passage. Say its name with a request for an opinion and it answers.',
+    salonTitle: 'The salon',
+    salonSubtitle: 'Just talk; the room answers when you pause',
+    salonRoom: 'In the room',
+    salonNobody: 'nobody yet',
+    salonEmpty: 'The room is quiet. Say something, or write the first line.',
+    salonInput: 'Say a line, or write one',
+    salonSend: 'Send',
+    salonSettings: 'Salon settings',
+    salonClose: 'Close',
+    salonHint: 'Tap the mic and speak; the room answers after two quiet seconds.',
+    salonListening: 'Listening…',
+    salonTranscribing: 'Transcribing…',
+    salonBusy: 'The room is answering…',
+    salonHeard: 'Just heard: ',
+    salonOff: 'The salon is off. Turn it on in settings.',
+    salonMicOn: 'Start talking',
+    salonMicOff: 'Stop',
+    salonMicDenied: 'The microphone did not open.',
+    salonYou: 'You',
+    salonEnable: 'Enable the salon',
+    salonMode: 'Who is in the room',
+    salonAuto: 'Automatic',
+    salonManual: 'Chosen',
+    salonAutoHint: 'The host picks people from what you write.',
+    salonManualHint: 'Always seat the chosen person.',
+    salonPersona: 'Persona',
+    salonNone: 'None',
+    salonTts: 'Let them speak aloud',
+    salonWrite: 'Write the lines into the note',
     settingsTitle: 'Writing partner',
     settingsIntro: 'Who is in the room, and how it is chosen, is settled here. It never interrupts; it speaks at a pause.',
     settingsEnabled: 'Enable the writing partner',
@@ -1605,6 +1663,29 @@
         output[i] = input[left] * (1 - weight) + input[right] * weight
       }
       return output
+    }
+
+    /** Decode whatever MediaRecorder produced into 16 kHz mono samples, for the speech route. */
+    async function decodeMono(bytes) {
+      const Ctor = typeof AudioContext === 'undefined' ? globalThis.webkitAudioContext : AudioContext
+      if (Ctor === undefined) throw new Error('no audio context')
+      const context = new Ctor()
+      try {
+        const buffer = await context.decodeAudioData(bytes.buffer.slice(0))
+        return { samples: resampleMono(buffer.getChannelData(0), buffer.sampleRate), sampleRate: 16000 }
+      } finally {
+        await context.close?.()
+      }
+    }
+
+    /** base64 for a byte array, in chunks so a long recording cannot overflow the argument list. */
+    function bytesToBase64(bytes) {
+      let binary = ''
+      const step = 0x8000
+      for (let i = 0; i < bytes.length; i += step) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step))
+      }
+      return typeof btoa === 'function' ? btoa(binary) : ''
     }
 
         /** Enter on a bullet continues at the same level, marker included. */

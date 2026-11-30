@@ -502,22 +502,32 @@ await rm(tokenVault, { recursive: true, force: true })
 }
 
 {
-  // ---- the partner's switch board ----
-  // Defaults are the opinionated ones: on, and choosing for itself. Everything is re-read through
-  // normalizeSettings, so a hand-edited settings.json cannot put the panel in an impossible state.
-  check('the partner starts on and choosing for itself', DEFAULT_SETTINGS.enabled === true && DEFAULT_SETTINGS.mode === 'auto')
-  check('three guests by default', DEFAULT_SETTINGS.maxGuests === 3)
-  check('an unknown mode falls back to auto', normalizeSettings({ mode: 'whatever' }).mode === 'auto')
-  check('guests are clamped', normalizeSettings({ maxGuests: 99 }).maxGuests === 4 && normalizeSettings({ maxGuests: 0 }).maxGuests === 1)
+  // ---- the salon's switch board ----
+  // Defaults are the opinionated ones: the room is on and the host chooses for itself. Everything is
+  // re-read through normalizeSettings, so a hand-edited settings.json cannot put the panel in an
+  // impossible state. The room has its own section: dictation reads none of this.
+  check('the room starts on and choosing for itself', DEFAULT_SETTINGS.salon.enabled === true && DEFAULT_SETTINGS.salon.mode === 'auto')
+  check('three guests by default', DEFAULT_SETTINGS.salon.maxGuests === 3)
+  check('the room speaks and writes by default', DEFAULT_SETTINGS.salon.tts === true && DEFAULT_SETTINGS.salon.writeNote === true)
+  check('an unknown mode falls back to auto', normalizeSettings({ salon: { mode: 'whatever' } }).salon.mode === 'auto')
+  check('guests are clamped', normalizeSettings({ salon: { maxGuests: 99 } }).salon.maxGuests === 4 && normalizeSettings({ salon: { maxGuests: 0 } }).salon.maxGuests === 1)
+  check(
+    'settings from before the split migrate into the salon',
+    normalizeSettings({ enabled: false, mode: 'manual', personaId: 'jobs', maxGuests: 2 }).salon.personaId === 'jobs' &&
+      normalizeSettings({ enabled: false, mode: 'manual' }).salon.enabled === false &&
+      normalizeSettings({ enabled: false, mode: 'manual' }).salon.mode === 'manual',
+  )
 
   const root = await mkdtemp(join(tmpdir(), 'dsh-notes-settings-'))
   const store = new NoteStore({ config: { notesPath: root } })
   const settings = new SettingsStore(store)
-  check('a missing file reads as the defaults', (await settings.read()).mode === 'auto')
-  const written = await settings.write({ enabled: false, personaId: 'jobs' })
-  check('a patch is merged and stored', written.enabled === false && written.personaId === 'jobs' && written.maxGuests === 3)
+  check('a missing file reads as the defaults', (await settings.read()).salon.mode === 'auto')
+  const written = await settings.write({ salon: { enabled: false, personaId: 'jobs' } })
+  check('a patch is merged and stored', written.salon.enabled === false && written.salon.personaId === 'jobs' && written.salon.maxGuests === 3)
   const again = await settings.read()
-  check('settings survive a reload', again.enabled === false && again.personaId === 'jobs')
+  check('settings survive a reload', again.salon.enabled === false && again.salon.personaId === 'jobs')
+  const onlyTts = await settings.write({ salon: { tts: false } })
+  check('one salon key does not reset the others', onlyTts.salon.enabled === false && onlyTts.salon.personaId === 'jobs' && onlyTts.salon.tts === false)
 
   const prompt = buildSelectPrompt(BUILTIN_PERSONAS, { excerpt: '这一章的财政数据对不上。', maxGuests: 3 })
   check('the chooser sees the catalogue', BUILTIN_PERSONAS.every((entry) => prompt.user.includes(entry.id)))
