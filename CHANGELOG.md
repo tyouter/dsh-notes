@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased — the salon
+## 1.2.0 — the salon, and a notebook that remembers (2026-11-30)
 
 - The capture page no longer asks who should listen: it shows who is in the room and nothing else.
 - The switch board lives on the bundle's own page (Plugins → Notebook): enable or disable the partner,
-  automatic or pinned persona, and your own personas. Presets stay read-only — they are code.
+  automatic or pinned persona, and a persona library of its own page — open one to edit its name,
+  greeting and brief. Presets are editable too: an edit is an overlay marked “已改”, and the shipped
+  text comes back with one reset; only your own cards can be deleted.
+- **The page follows the language you set**: labels read the host's `locale` service, so switching the
+  app language renames the panel and the sidebar without a restart.
 - **Two seconds of silence, then the room**: nothing is said when a segment is transcribed. The panel
   waits until the author has been quiet for two full seconds (measured from the last sound, not from the
   last transcript), then asks the convenor once. Talking over a half-finished sentence — and asking the
@@ -71,8 +75,6 @@
 - **Stopping the microphone stops everything**: an in-flight transcription is aborted, the strip is
   cleared, and a stray notice expires after four seconds — "识别中" cannot outlive the microphone.
 - Settings live in `notes-vault/settings.json`; interjections are standard Markdown quotes.
-## Unreleased — a backup destination, the versions, and a board that writes
-
 - **Backup, to a folder or to WebDAV**: Settings takes a NAS path (`\\nas\notes`) or a WebDAV URL with
   username and password. Each save schedules a push of `notes.json`, `trash.json`, `notes/<id>.md`,
   `assets/<name>`, `history/<id>/<stamp>.md` and a `sync.json` manifest that skips what has not changed.
