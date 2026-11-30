@@ -5059,51 +5059,99 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         background: var(--dsw-alias-bg-base);
       }
       .dshn-salon {
+        --salon-ink: #2a2440;
+        --salon-paper: #fff8ee;
+        --salon-blue: #7da8fa;
+        --salon-blue-deep: #4e8bf5;
+        --salon-pink: #ff9dbb;
         position: relative; display: flex; flex-direction: column; width: 100%; height: 100%;
         padding-top: 42px;
         overflow: hidden; background:
-          radial-gradient(120% 80% at 50% 108%, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 88%, transparent), transparent 62%),
-          radial-gradient(90% 70% at 50% -10%, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 72%, transparent), transparent 68%),
-          var(--dsw-alias-bg-base);
+          radial-gradient(90% 60% at 50% 100%, rgba(255, 178, 140, 0.1), transparent 62%),
+          linear-gradient(180deg, #161c33 0%, #1c2444 42%, #2a2145 100%);
       }
       .dshn-salon-head {
         position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 16px;
         padding: 16px 22px 12px;
       }
-      .dshn-salon-title { font-size: 15px; font-weight: 620; color: var(--dsw-alias-label-primary); letter-spacing: 0.02em; }
-      .dshn-salon-sub { margin-top: 3px; font-size: 12px; color: var(--dsw-alias-label-secondary); opacity: 0.8; }
+      .dshn-salon-title { font-size: 15px; font-weight: 650; color: #f2f5ff; letter-spacing: 0.03em; text-shadow: 0 2px 12px rgba(4, 6, 18, 0.6); }
+      .dshn-salon-sub { margin-top: 3px; font-size: 12px; color: #b9c6f2; opacity: 0.85; }
       .dshn-salon-head-actions { display: flex; gap: 6px; }
       .dshn-salon-icon {
         display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
-        border-radius: 10px; border: 1px solid transparent; background: transparent; cursor: pointer;
-        color: var(--dsw-alias-label-secondary); font-size: 16px; line-height: 1;
+        border-radius: 10px; border: 1px solid rgba(190, 205, 255, 0.18); background: rgba(18, 23, 44, 0.45); cursor: pointer;
+        color: #cbd6ff; font-size: 16px; line-height: 1;
       }
-      .dshn-salon-icon:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+      .dshn-salon-icon:hover { background: rgba(125, 168, 250, 0.18); color: #fff; }
 
-      /* ---- the room: a box with depth, built from planes, not from a canvas ---- */
+      /* ---- the room: anime twilight, built from planes, not from a canvas ---- */
       .dshn-salon-scene {
         position: relative; flex: 1; min-height: 0; overflow: hidden;
         perspective: 1000px; perspective-origin: 50% 42%;
       }
-      /* ---- the room: warm wood, plaster, one hanging lamp ---- */
       .dshn-salon-backwall {
         position: absolute; left: 0; right: 0; top: 0; bottom: 30%;
         border-radius: 0;
         background:
-          radial-gradient(70% 55% at 50% 4%, rgba(255, 198, 128, 0.16), transparent 62%),
-          radial-gradient(40% 30% at 22% 26%, rgba(255, 186, 120, 0.08), transparent 70%),
-          linear-gradient(180deg, hsl(28 17% 15%) 0%, hsl(26 16% 11%) 55%, hsl(24 15% 8%) 100%);
-        box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.55);
+          radial-gradient(56% 44% at 50% 6%, rgba(255, 206, 158, 0.18), transparent 66%),
+          radial-gradient(38% 32% at 16% 30%, rgba(125, 168, 250, 0.14), transparent 72%),
+          radial-gradient(40% 34% at 86% 26%, rgba(255, 157, 187, 0.1), transparent 72%),
+          linear-gradient(180deg, #171d37 0%, #1f2547 46%, #33284c 78%, #3a2a42 100%);
+        box-shadow: inset 0 0 140px rgba(6, 8, 22, 0.72);
         transform: none;
       }
-      /* wainscot: dark wood panels along the bottom of the wall */
+      /* wainscot: indigo wood panels along the bottom of the wall */
       .dshn-salon-backwall::after {
         content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26%;
         background:
           repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0 2px, transparent 2px 74px),
-          linear-gradient(180deg, hsl(26 26% 17%), hsl(24 24% 10%));
-        border-top: 2px solid rgba(255, 206, 150, 0.1);
+          linear-gradient(180deg, hsl(248 18% 18%), hsl(246 16% 10%));
+        border-top: 2px solid rgba(180, 200, 255, 0.14);
         box-shadow: inset 0 12px 30px rgba(0, 0, 0, 0.35);
+      }
+      /* the window: night sky, a moon, a few stars, two mullions and a curtain */
+      .dshn-salon-window {
+        position: absolute; right: 12%; top: 9%; width: 210px; height: 260px; z-index: 1;
+        border-radius: 90px 90px 6px 6px / 110px 110px 6px 6px;
+        border: 6px solid rgba(74, 60, 92, 0.9);
+        background:
+          radial-gradient(circle at 68% 28%, #fff6de 0 18px, rgba(255, 240, 200, 0.5) 19px, transparent 44px),
+          radial-gradient(circle at 68% 28%, rgba(255, 246, 222, 0.22), transparent 62%),
+          radial-gradient(2px 2px at 22% 30%, #fff 40%, transparent 60%),
+          radial-gradient(2px 2px at 40% 18%, #fff 40%, transparent 60%),
+          radial-gradient(1.6px 1.6px at 30% 58%, #dfe8ff 40%, transparent 60%),
+          radial-gradient(1.8px 1.8px at 56% 72%, #fff 40%, transparent 60%),
+          radial-gradient(1.4px 1.4px at 78% 52%, #ffe9c9 40%, transparent 60%),
+          linear-gradient(180deg, #101732 0%, #1b2550 46%, #3d3566 82%, #6a4a63 100%);
+        box-shadow: 0 0 40px rgba(125, 168, 250, 0.22), inset 0 0 40px rgba(10, 14, 32, 0.7);
+      }
+      .dshn-salon-window::before {
+        content: ''; position: absolute; inset: 0;
+        background:
+          linear-gradient(90deg, transparent 47.5%, rgba(70, 60, 92, 0.9) 47.5% 52.5%, transparent 52.5%),
+          linear-gradient(180deg, transparent 38%, rgba(70, 60, 92, 0.9) 38% 41%, transparent 41%);
+      }
+      .dshn-salon-curtain {
+        position: absolute; z-index: 2; top: 9%; right: 7.2%; width: 30px; height: 258px;
+        border-radius: 3px 3px 22px 22px;
+        background:
+          repeating-linear-gradient(90deg, rgba(255, 190, 214, 0.34) 0 4px, rgba(150, 86, 128, 0.22) 4px 9px, rgba(255, 220, 236, 0.18) 9px 13px),
+          linear-gradient(90deg, rgba(255, 157, 187, 0.42), rgba(120, 70, 116, 0.5));
+        filter: blur(0.3px);
+        transform: rotate(1.4deg);
+        box-shadow: -4px 0 18px rgba(0, 0, 0, 0.28);
+      }
+      .dshn-salon-motes { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+      .dshn-salon-motes span {
+        position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%;
+        background: radial-gradient(circle, #fff8e0, rgba(255, 214, 160, 0.2) 60%, transparent 70%);
+        opacity: 0; animation: salonMote var(--dur, 16s) linear infinite; animation-delay: var(--delay, 0s);
+      }
+      @keyframes salonMote {
+        0% { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+        12% { opacity: 0.9; }
+        80% { opacity: 0.55; }
+        100% { transform: translateY(-62vh) translateX(var(--sway, 24px)) scale(1.1); opacity: 0; }
       }
       .dshn-salon-frame {
         position: absolute; z-index: 1; border-radius: 3px;
@@ -5116,7 +5164,7 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         background: radial-gradient(60% 60% at 40% 30%, rgba(255, 220, 170, 0.1), transparent 70%);
       }
       .dshn-salon-frame.one { left: 20%; top: 12%; width: 92px; height: 120px; transform: rotate(-1.2deg); }
-      .dshn-salon-frame.two { right: 19%; top: 16%; width: 70px; height: 92px; transform: rotate(1.6deg); }
+      .dshn-salon-frame.two { left: 33%; top: 19%; width: 62px; height: 82px; transform: rotate(1.6deg); }
       .dshn-salon-sconce {
         position: absolute; z-index: 2; width: 84px; height: 84px; border-radius: 50%;
         background: radial-gradient(circle, rgba(255, 196, 120, 0.34), rgba(255, 176, 96, 0.1) 45%, transparent 70%);
@@ -5125,17 +5173,18 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       .dshn-salon-sconce.left { left: 7%; top: 40%; }
       .dshn-salon-sconce.right { right: 7%; top: 40%; }
       .dshn-salon-floor {
-        position: absolute; left: -46%; right: -46%; bottom: -14%; height: 108%;
-        transform: perspective(1100px) rotateX(75deg);
-        transform-origin: 50% 0%;
+        position: absolute; left: 0; right: 0; bottom: 0; height: 48%;
+        transform: none;
+        clip-path: polygon(20% 0, 80% 0, 116% 100%, -16% 100%);
         background:
-          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0 2px, transparent 2px 74px),
-          repeating-linear-gradient(0deg, rgba(255, 210, 160, 0.02) 0 40px, rgba(0, 0, 0, 0.07) 40px 80px),
-          linear-gradient(180deg, hsl(28 24% 19%) 0%, hsl(24 20% 10%) 70%, hsl(22 18% 6%) 100%);
+          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0 2px, transparent 2px 78px),
+          repeating-linear-gradient(0deg, rgba(190, 205, 255, 0.03) 0 46px, rgba(8, 10, 26, 0.16) 46px 92px),
+          linear-gradient(180deg, #2f2c4f 0%, #242440 52%, #191a30 100%);
+        box-shadow: inset 0 0 80px rgba(6, 8, 22, 0.6);
       }
       .dshn-salon-floor::after {
         content: ''; position: absolute; inset: 0;
-        background: radial-gradient(34% 30% at 50% 22%, rgba(255, 188, 118, 0.2), transparent 70%);
+        background: radial-gradient(34% 30% at 50% 18%, rgba(255, 196, 140, 0.16), transparent 70%);
       }
       .dshn-salon-rug {
         position: absolute; left: 50%; bottom: 9%; width: min(640px, 70%); height: 230px;
@@ -5193,11 +5242,11 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         position: absolute; left: 8%; bottom: 19%; width: 104px; height: 184px;
         transform: rotateY(18deg) translateZ(-150px);
         border-radius: 40px 40px 2px 2px;
-        border: 2px solid rgba(255, 208, 150, 0.12);
+        border: 2px solid rgba(190, 205, 255, 0.16);
         background:
-          linear-gradient(180deg, hsl(26 22% 13%), hsl(24 20% 8%)),
-          radial-gradient(70% 50% at 50% 22%, rgba(255, 194, 126, 0.22), transparent 72%);
-        box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.55);
+          linear-gradient(180deg, #2a2a4c, #171a30),
+          radial-gradient(70% 50% at 50% 22%, rgba(255, 196, 140, 0.18), transparent 72%);
+        box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.55), 0 0 40px rgba(125, 168, 250, 0.08);
       }
       .dshn-salon-door::after {
         content: ''; position: absolute; left: 50%; bottom: -26px; width: 260px; height: 90px;
@@ -5293,49 +5342,61 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       }
       .dshn-figure-name {
         max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-        padding: 2px 8px; border-radius: 999px; font-size: 11.5px;
-        background: color-mix(in srgb, var(--dsw-alias-bg-base) 66%, transparent);
-        color: var(--dsw-alias-label-secondary); backdrop-filter: blur(6px);
+        padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+        background: rgba(255, 248, 238, 0.92);
+        color: #3a3056; border: 1px solid rgba(42, 36, 64, 0.5);
+        box-shadow: 0 4px 12px rgba(10, 14, 32, 0.35);
+        backdrop-filter: blur(6px);
       }
-      .dshn-figure.talking .dshn-figure-name { color: var(--dsw-alias-label-primary); }
+      .dshn-figure.talking .dshn-figure-name { color: #1f1a38; border-color: #7da8fa; box-shadow: 0 0 18px rgba(125, 168, 250, 0.5); }
       .dshn-figure-bubble {
-        position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
-        width: max-content; max-width: 300px; padding: 10px 13px; border-radius: 14px;
-        background: color-mix(in srgb, var(--dsw-alias-bg-base) 88%, transparent);
-        border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 80%, transparent);
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.36); backdrop-filter: blur(10px);
-        font-size: 13px; line-height: 1.6; color: var(--dsw-alias-label-primary);
+        position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) rotate(-0.6deg);
+        width: max-content; max-width: 292px; padding: 10px 14px 11px; border-radius: 16px;
+        background: #fff8ee;
+        border: 2px solid #2a2440;
+        box-shadow: 0 14px 34px rgba(8, 10, 26, 0.45), 4px 4px 0 rgba(42, 36, 64, 0.18);
+        font-size: 13px; line-height: 1.6; color: #2a2440;
         white-space: pre-wrap; overflow-wrap: anywhere; animation: dshn-bubble-in 260ms ease both;
       }
-      .dshn-figure-bubble.self { background: var(--dsw-alias-bg-layer-2); }
-      @keyframes dshn-bubble-in { from { opacity: 0; transform: translateX(-50%) translateY(6px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+      .dshn-figure-bubble::after {
+        content: ''; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px;
+        transform: translateX(-50%) rotate(45deg);
+        background: #fff8ee; border-right: 2px solid #2a2440; border-bottom: 2px solid #2a2440;
+        border-radius: 0 0 4px 0;
+      }
+      .dshn-figure-bubble.self { background: #eaf3ff; }
+      .dshn-figure-bubble.self::after { background: #eaf3ff; }
+      @keyframes dshn-bubble-in { from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.94); } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } }
 
       .dshn-salon-status {
         position: absolute; left: 22px; bottom: 84px; z-index: 5;
-        max-width: 46%; font-size: 12px; color: var(--dsw-alias-label-secondary);
-        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+        max-width: 46%; font-size: 12px; color: #cbd6ff;
+        text-shadow: 0 1px 10px rgba(4, 6, 18, 0.7);
       }
       .dshn-salon-compose {
         position: relative; z-index: 7; display: flex; align-items: center; gap: 10px;
         margin: 0 auto 22px; padding: 10px 12px; width: min(760px, calc(100% - 44px));
-        border-radius: 16px; border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 80%, transparent);
-        background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 86%, transparent);
-        backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+        border-radius: 18px; border: 1px solid rgba(190, 205, 255, 0.24);
+        background: linear-gradient(180deg, rgba(36, 44, 78, 0.72), rgba(22, 27, 50, 0.82));
+        backdrop-filter: blur(16px);
+        box-shadow: 0 18px 50px rgba(4, 6, 18, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+          0 0 40px rgba(125, 168, 250, 0.12);
       }
       .dshn-salon-mic {
         flex: none; display: inline-flex; align-items: center; justify-content: center;
         width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 15px;
-        border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base);
-        color: var(--dsw-alias-label-primary);
+        border: 1.5px solid rgba(255, 157, 187, 0.55); background: rgba(255, 248, 238, 0.95);
+        color: #b3426a;
       }
-      .dshn-salon-mic.on { background: var(--dsw-alias-state-success-primary); border-color: transparent; color: var(--dsw-alias-bg-base); animation: dshn-mic-pulse 1.6s ease infinite; }
-      @keyframes dshn-mic-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--dsw-alias-state-success-primary) 45%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
+      .dshn-salon-mic.on { background: #ff9dbb; border-color: #fff; color: #fff; animation: dshn-mic-pulse 1.6s ease infinite; }
+      @keyframes dshn-mic-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 157, 187, 0.55); } 50% { box-shadow: 0 0 0 10px transparent; } }
       .dshn-salon-input {
-        flex: 1; min-width: 0; height: 40px; padding: 0 14px; border-radius: 11px;
-        border: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base);
-        color: var(--dsw-alias-label-primary); font-size: 13.5px; outline: none;
+        flex: 1; min-width: 0; height: 40px; padding: 0 14px; border-radius: 12px;
+        border: 1px solid rgba(190, 205, 255, 0.22); background: rgba(12, 16, 34, 0.6);
+        color: #eef2ff; font-size: 13.5px; outline: none;
       }
-      .dshn-salon-input:focus { border-color: var(--dsw-alias-border-l2); }
+      .dshn-salon-input::placeholder { color: rgba(203, 214, 255, 0.5); }
+      .dshn-salon-input:focus { border-color: #7da8fa; box-shadow: 0 0 0 3px rgba(125, 168, 250, 0.18); }
       .dshn-salon-sheet {
         position: absolute; top: 58px; right: 18px; width: 320px; padding: 14px; z-index: 8;
         border-radius: 14px; border: 1px solid var(--dsw-alias-border-l1);
@@ -5352,18 +5413,21 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       }
       .dshn-salon-seg button.on { background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
       .dshn-salon-send {
-        flex: none; height: 40px; padding: 0 16px; border-radius: 11px; cursor: pointer;
-        border: 1px solid transparent; background: var(--dsw-alias-brand-primary);
-        color: var(--dsw-alias-bg-base); font-size: 13px; font-weight: 600;
+        flex: none; height: 40px; padding: 0 18px; border-radius: 12px; cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: linear-gradient(135deg, #5b96f7, #7da8fa 60%, #ff9dbb);
+        color: #fff; font-size: 13px; font-weight: 700;
+        box-shadow: 0 6px 18px rgba(91, 150, 247, 0.35);
       }
-      .dshn-salon-send:disabled { opacity: 0.4; cursor: default; }
+      .dshn-salon-send:disabled { opacity: 0.38; cursor: default; box-shadow: none; }
       .dshn-salon-sheet select { margin: 4px 0 6px; width: 100%; }
       .dshn-salon-empty {
         position: absolute; left: 50%; top: 33%; transform: translateX(-50%); z-index: 2;
-        padding: 8px 14px; border-radius: 999px;
-        background: rgba(12, 9, 6, 0.42);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-        font-size: 13px; color: var(--dsw-alias-label-secondary); opacity: 0.8; text-align: center;
+        padding: 8px 16px; border-radius: 999px;
+        background: rgba(12, 16, 34, 0.6);
+        border: 1px solid rgba(190, 205, 255, 0.18);
+        box-shadow: 0 8px 24px rgba(4, 6, 18, 0.4), 0 0 24px rgba(125, 168, 250, 0.1);
+        font-size: 13px; color: #cbd6ff; opacity: 0.9; text-align: center;
       }
     `
 
@@ -5945,6 +6009,25 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
             { className: 'dshn-salon-scene' },
             h('div', { className: 'dshn-salon-vignette' }),
             h('div', { className: 'dshn-salon-backwall' }),
+            h('div', { className: 'dshn-salon-window' }),
+            h('div', { className: 'dshn-salon-curtain' }),
+            h(
+              'div',
+              { className: 'dshn-salon-motes' },
+              Array.from({ length: 14 }, (_, index) =>
+                h('span', {
+                  key: `mote-${index}`,
+                  style: {
+                    left: `${8 + ((index * 37) % 84)}%`,
+                    '--dur': `${11 + (index % 5) * 3}s`,
+                    '--delay': `${-(index * 1.7).toFixed(1)}s`,
+                    '--sway': `${(index % 2 === 0 ? 1 : -1) * (12 + (index % 7) * 5)}px`,
+                    width: `${2 + (index % 3)}px`,
+                    height: `${2 + (index % 3)}px`,
+                  },
+                }),
+              ),
+            ),
             h('div', { className: 'dshn-salon-frame one' }),
             h('div', { className: 'dshn-salon-frame two' }),
             h('div', { className: 'dshn-salon-sconce left' }),

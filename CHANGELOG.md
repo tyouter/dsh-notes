@@ -29,6 +29,10 @@
 - **The room looks like a room**: full-bleed plaster wall with a wooden wainscot, two sconces and two
   framed pictures, a pendant lamp with a light cone, a plank floor with a rug and a pool of light, a
   wooden table with a book, a cup and a candle, an arched door, and a vignette at the edges.
+- **Dusk, in the anime register** (after the 大肥鱼 theme family: `#4e8bf5`, `#7da8fa`, cream `#fff8ee`,
+  pink `#ff9dbb`): the room is now a twilight — night-blue wall, an arched window with a moon and stars,
+  a curtain, dust motes drifting up, manga speech bubbles (cream paper, ink outline, small tail), cream
+  pill name plates, and a glass compose bar.
 
 ## 1.2.0 — the salon, and a notebook that remembers (2026-11-30)
 
