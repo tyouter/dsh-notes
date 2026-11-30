@@ -276,9 +276,12 @@ await mkdir(tokenVault, { recursive: true })
 const tokenStore = new NoteStore({ ctx: { get: () => undefined }, config: { notesPath: tokenVault } })
 await tokenStore.load()
 const tokenLog = new EventLog(tokenStore)
-await tokenLog.record('enhance', { inputTokens: 1000, outputTokens: 200, at: '2026-10-28T10:00:00.000Z' })
-await tokenLog.record('translate', { inputTokens: 300, outputTokens: 100, at: '2026-10-29T10:00:00.000Z' })
-await tokenLog.record('enhance', { chars: 900, at: '2026-10-30T10:00:00.000Z' })
+// Dates relative to today: the analysis window is "the last N days", so a pin to a fixed
+// calendar day starts failing the moment the clock walks past it.
+const daysAgo = (offset) => new Date(Date.now() - offset * 86400000).toISOString()
+await tokenLog.record('enhance', { inputTokens: 1000, outputTokens: 200, at: daysAgo(3) })
+await tokenLog.record('translate', { inputTokens: 300, outputTokens: 100, at: daysAgo(2) })
+await tokenLog.record('enhance', { chars: 900, at: daysAgo(1) })
 const tokenDb = new NotesDatabase(tokenStore)
 await tokenDb.ready(await tokenLog.read())
 const byDay = await analyzeNotes(
