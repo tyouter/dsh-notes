@@ -492,6 +492,17 @@ await rm(tokenVault, { recursive: true, force: true })
 
   await personas.upsert({ id: 'own-2', name: '问者', brief: 'You ask one question.' })
   check('an own persona can be deleted', (await personas.remove('own-2')) === true && !(await personas.list()).some((entry) => entry.id === 'own-2'))
+  check(
+    'only a stored asset can be a portrait',
+    normalizePersona({ id: 'p', name: 'P', brief: 'b', portrait: 'assets/abc.png' })?.portrait === 'assets/abc.png' &&
+      normalizePersona({ id: 'p', name: 'P', brief: 'b', portrait: 'https://example.com/x.png' })?.portrait === undefined,
+  )
+  const withFace = await personas.setPortrait('own-1', 'assets/face.png')
+  check('a portrait lands on the card', withFace.portrait === 'assets/face.png' && (await personas.list()).find((entry) => entry.id === 'own-1')?.portrait === 'assets/face.png')
+  const presetFace = await personas.setPortrait(BUILTIN_PERSONAS[1].id, 'assets/host.png')
+  check('a preset can wear a portrait without losing its text', presetFace.portrait === 'assets/host.png' && presetFace.name === BUILTIN_PERSONAS[1].name && presetFace.edited === true)
+  await personas.setPortrait(BUILTIN_PERSONAS[1].id, '')
+  check('clearing a preset portrait drops the override', (await personas.list()).find((entry) => entry.id === BUILTIN_PERSONAS[1].id)?.portrait === undefined)
   let invalid = null
   try {
     await personas.upsert({ id: 'own-3', name: '', brief: '' })

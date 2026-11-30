@@ -23,6 +23,12 @@
   at the exact person, place, number), give one concrete thing, and stop. A remark that shares nothing
   with the author's line gets exactly one retry; if the line is filler, silence still wins.
 - The plan is honest about its shape again: `seat` carries ids and `speak` carries `{id, directive}`.
+- **Portraits**: a persona can carry a portrait (`assets/<file>` in the vault). Upload or remove it on the
+  persona page; the room draws it as the figure, and falls back to the initial letter. Presets can wear a
+  portrait too — it becomes an overlay that one *reset* removes.
+- **The room looks like a room**: full-bleed plaster wall with a wooden wainscot, two sconces and two
+  framed pictures, a pendant lamp with a light cone, a plank floor with a rug and a pool of light, a
+  wooden table with a book, a cup and a candle, an arched door, and a vignette at the edges.
 
 ## 1.2.0 — the salon, and a notebook that remembers (2026-11-30)
 

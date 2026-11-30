@@ -71,11 +71,12 @@
 .dshn-plist { display: grid; gap: 6px; margin-top: 8px; }
 .dshn-prow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'name tags' 'sub sub';
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-areas: 'face name tags' 'face sub sub';
   gap: 2px 10px;
+  align-items: center;
   width: 100%;
-  padding: 10px 12px;
+  padding: 9px 12px;
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 10px;
   background: var(--dsw-alias-bg-layer-1);
@@ -85,6 +86,21 @@
   cursor: pointer;
 }
 .dshn-prow:hover { background: var(--dsw-alias-bg-layer-2); }
+.dshn-prow-face {
+  grid-area: face;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 14px 14px 6px 6px;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dshn-prow-face img { width: 100%; height: 100%; object-fit: cover; }
 .dshn-prow-name { grid-area: name; font-size: 13px; font-weight: 500; }
 .dshn-prow-sub {
   grid-area: sub;
@@ -95,6 +111,32 @@
   white-space: nowrap;
 }
 .dshn-prow-tags { grid-area: tags; display: flex; gap: 4px; }
+.dshn-portrait-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 4px 0 14px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+.dshn-portrait {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 112px;
+  overflow: hidden;
+  border-radius: 44px 44px 10px 10px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-layer-2);
+}
+.dshn-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dshn-portrait-letter { font-size: 30px; font-weight: 600; color: var(--dsw-alias-label-secondary); }
+.dshn-portrait-side { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.dshn-portrait-title { font-size: 13px; font-weight: 560; }
+.dshn-portrait-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.dshn-file-hidden { display: none; }
 .dshn-edit { display: grid; gap: 4px; margin-top: 12px; }
 .dshn-edit .dshn-setting-field:first-child { border-top: none; padding-top: 0; }
 .dshn-pbrief { min-height: 130px; resize: vertical; line-height: 1.6; }
@@ -414,6 +456,36 @@
         }
       }
 
+      /**
+       * The face of a person. The image goes through the host's asset store (content-hashed, one flat
+       * file under `assets/`), and the persona card only keeps the path — the same string the room
+       * resolves with `imageUrl`. An empty upload clears it.
+       */
+      const putPortrait = async (data, type, name) => {
+        if (card === null) return
+        setSaving(true)
+        setPersonaStatus('')
+        try {
+          const saved = await post('/salon/personas/portrait', { id: card.id, data, type, name })
+          if (Array.isArray(saved?.personas)) setPersonas(saved.personas)
+          if (saved?.persona) setCard({ ...card, ...saved.persona })
+        } catch (error) {
+          setPersonaStatus(error?.message ?? t0.settingsSaveFailed)
+        } finally {
+          setSaving(false)
+        }
+      }
+
+      const pickPortrait = async (file) => {
+        if (file === null || file === undefined) return
+        try {
+          const data = await fileBase64(file)
+          await putPortrait(data, file.type, file.name)
+        } catch {
+          setPersonaStatus(t0.settingsSaveFailed)
+        }
+      }
+
       if (settings === null) {
         return h('div', { className: 'dshn-settings' }, h(NotesSettingsStyle), h('div', { className: 'dshn-settings-intro' }, t.settingsIntro))
       }
@@ -484,6 +556,13 @@
               h(
                 'button',
                 { type: 'button', key: entry.id, className: 'dshn-prow', onClick: () => openPersona(entry) },
+                h(
+                  'span',
+                  { className: 'dshn-prow-face' },
+                  entry.portrait
+                    ? h('img', { src: imageUrl(entry.portrait), alt: '' })
+                    : salonInitials(displayName(entry)),
+                ),
                 h('span', { className: 'dshn-prow-name' }, displayName(entry)),
                 h('span', { className: 'dshn-prow-sub' }, String(entry.welcome ?? entry.brief ?? '')),
                 h(
@@ -515,6 +594,46 @@
           h(
             'div',
             { className: 'dshn-edit' },
+            h(
+              'div',
+              { className: 'dshn-portrait-row' },
+              h(
+                'div',
+                { className: 'dshn-portrait' },
+                card.portrait
+                  ? h('img', { src: imageUrl(card.portrait), alt: '' })
+                  : h('span', { className: 'dshn-portrait-letter' }, String(displayName(card)).slice(0, 1)),
+              ),
+              h(
+                'div',
+                { className: 'dshn-portrait-side' },
+                h('div', { className: 'dshn-portrait-title' }, t0.personaPortrait),
+                h('div', { className: 'dshn-setting-hint' }, t0.personaPortraitHint),
+                h(
+                  'div',
+                  { className: 'dshn-portrait-actions' },
+                  h('label', { className: 'dshn-btnm', htmlFor: 'dshn-persona-portrait' }, t0.personaPortraitPick),
+                  h('input', {
+                    id: 'dshn-persona-portrait',
+                    type: 'file',
+                    accept: 'image/*',
+                    className: 'dshn-file-hidden',
+                    onChange: (event) => {
+                      const file = event.target.files?.[0] ?? null
+                      event.target.value = ''
+                      void pickPortrait(file)
+                    },
+                  }),
+                  card.portrait
+                    ? h(
+                        'button',
+                        { type: 'button', className: 'dshn-btnm', disabled: saving, onClick: () => void putPortrait('', '', '') },
+                        t0.personaPortraitRemove,
+                      )
+                    : null,
+                ),
+              ),
+            ),
             h(
               'div',
               { className: 'dshn-setting-field' },

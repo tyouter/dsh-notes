@@ -47,47 +47,153 @@
         position: relative; flex: 1; min-height: 0; overflow: hidden;
         perspective: 1000px; perspective-origin: 50% 42%;
       }
+      /* ---- the room: warm wood, plaster, one hanging lamp ---- */
       .dshn-salon-backwall {
-        position: absolute; left: 6%; right: 6%; top: 4%; bottom: 30%;
-        border-radius: 10px 10px 2px 2px;
+        position: absolute; left: 0; right: 0; top: 0; bottom: 30%;
+        border-radius: 0;
         background:
-          linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 70%, transparent), transparent 78%),
-          radial-gradient(70% 60% at 50% 30%, color-mix(in srgb, var(--dsw-alias-bg-layer-1) 60%, transparent), transparent 70%);
-        border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 60%, transparent);
-        transform: translateZ(-320px) scale(1.06);
+          radial-gradient(70% 55% at 50% 4%, rgba(255, 198, 128, 0.16), transparent 62%),
+          radial-gradient(40% 30% at 22% 26%, rgba(255, 186, 120, 0.08), transparent 70%),
+          linear-gradient(180deg, hsl(28 17% 15%) 0%, hsl(26 16% 11%) 55%, hsl(24 15% 8%) 100%);
+        box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.55);
+        transform: none;
       }
-      .dshn-salon-floor {
-        position: absolute; left: -24%; right: -24%; bottom: -12%; height: 62%;
+      /* wainscot: dark wood panels along the bottom of the wall */
+      .dshn-salon-backwall::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26%;
         background:
-          linear-gradient(180deg, transparent, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 42%, transparent) 44%, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 74%, transparent));
-        clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%);
-        transform: translateZ(-40px);
-        border-top: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 55%, transparent);
+          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0 2px, transparent 2px 74px),
+          linear-gradient(180deg, hsl(26 26% 17%), hsl(24 24% 10%));
+        border-top: 2px solid rgba(255, 206, 150, 0.1);
+        box-shadow: inset 0 12px 30px rgba(0, 0, 0, 0.35);
+      }
+      .dshn-salon-frame {
+        position: absolute; z-index: 1; border-radius: 3px;
+        border: 3px solid hsl(36 34% 34%);
+        background: linear-gradient(160deg, hsl(30 18% 16%), hsl(28 14% 9%));
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+      }
+      .dshn-salon-frame::after {
+        content: ''; position: absolute; inset: 8%; border-radius: 2px;
+        background: radial-gradient(60% 60% at 40% 30%, rgba(255, 220, 170, 0.1), transparent 70%);
+      }
+      .dshn-salon-frame.one { left: 20%; top: 12%; width: 92px; height: 120px; transform: rotate(-1.2deg); }
+      .dshn-salon-frame.two { right: 19%; top: 16%; width: 70px; height: 92px; transform: rotate(1.6deg); }
+      .dshn-salon-sconce {
+        position: absolute; z-index: 2; width: 84px; height: 84px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 196, 120, 0.34), rgba(255, 176, 96, 0.1) 45%, transparent 70%);
+        filter: blur(6px);
+      }
+      .dshn-salon-sconce.left { left: 7%; top: 40%; }
+      .dshn-salon-sconce.right { right: 7%; top: 40%; }
+      .dshn-salon-floor {
+        position: absolute; left: -46%; right: -46%; bottom: -14%; height: 108%;
+        transform: perspective(1100px) rotateX(75deg);
+        transform-origin: 50% 0%;
+        background:
+          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0 2px, transparent 2px 74px),
+          repeating-linear-gradient(0deg, rgba(255, 210, 160, 0.02) 0 40px, rgba(0, 0, 0, 0.07) 40px 80px),
+          linear-gradient(180deg, hsl(28 24% 19%) 0%, hsl(24 20% 10%) 70%, hsl(22 18% 6%) 100%);
+      }
+      .dshn-salon-floor::after {
+        content: ''; position: absolute; inset: 0;
+        background: radial-gradient(34% 30% at 50% 22%, rgba(255, 188, 118, 0.2), transparent 70%);
+      }
+      .dshn-salon-rug {
+        position: absolute; left: 50%; bottom: 9%; width: min(640px, 70%); height: 230px;
+        transform: translateX(-50%) perspective(900px) rotateX(72deg);
+        border-radius: 50%;
+        background:
+          repeating-radial-gradient(circle at 50% 50%, rgba(255, 210, 160, 0.028) 0 10px, transparent 10px 34px),
+          radial-gradient(60% 60% at 50% 45%, hsl(16 30% 19%), hsl(14 26% 10%) 75%);
+        box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5), 0 20px 50px rgba(0, 0, 0, 0.35);
+      }
+      .dshn-salon-floorpool {
+        position: absolute; left: 50%; bottom: 8%; width: min(760px, 84%); height: 260px;
+        transform: translateX(-50%) perspective(900px) rotateX(74deg);
+        border-radius: 50%;
+        background: radial-gradient(52% 52% at 50% 40%, rgba(255, 196, 128, 0.16), rgba(255, 170, 96, 0.05) 55%, transparent 74%);
+        filter: blur(6px);
+        z-index: 0;
       }
       .dshn-salon-table {
-        position: absolute; left: 50%; bottom: 16%; width: min(560px, 62%); height: 150px;
+        position: absolute; left: 50%; bottom: 18%; width: min(560px, 62%); height: 156px;
         transform: translate(-50%, 0) rotateX(66deg) translateZ(-30px);
         border-radius: 50%;
-        background: radial-gradient(60% 60% at 50% 40%, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 92%, transparent), color-mix(in srgb, var(--dsw-alias-bg-layer-1) 60%, transparent) 72%);
-        border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 60%, transparent);
-        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+        background:
+          radial-gradient(70% 60% at 50% 34%, rgba(255, 224, 180, 0.16), transparent 60%),
+          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 3px, transparent 3px 42px),
+          radial-gradient(60% 60% at 50% 40%, hsl(28 30% 24%), hsl(24 24% 13%) 78%);
+        border: 1px solid rgba(255, 214, 160, 0.14);
+        box-shadow: 0 34px 80px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(0, 0, 0, 0.4);
+      }
+      .dshn-salon-prop { position: absolute; z-index: 3; }
+      .dshn-salon-prop.cup {
+        left: calc(50% + 54px); bottom: 27%; width: 38px; height: 30px;
+        border-radius: 6px 6px 14px 14px;
+        background: linear-gradient(180deg, hsl(34 22% 38%), hsl(30 20% 24%));
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 230, 190, 0.3);
+      }
+      .dshn-salon-prop.book {
+        left: calc(50% - 96px); bottom: 26.5%; width: 66px; height: 12px; border-radius: 2px;
+        background: linear-gradient(180deg, hsl(2 34% 32%), hsl(2 30% 22%));
+        box-shadow: 0 8px 14px rgba(0, 0, 0, 0.45);
+        transform: rotate(-4deg);
+      }
+      .dshn-salon-prop.candle {
+        left: calc(50% - 12px); bottom: 27.5%; width: 10px; height: 34px; border-radius: 3px;
+        background: linear-gradient(180deg, hsl(40 40% 74%), hsl(36 30% 54%));
+        box-shadow: 0 0 26px 8px rgba(255, 190, 110, 0.22);
+      }
+      .dshn-salon-prop.candle::after {
+        content: ''; position: absolute; left: 50%; top: -11px; width: 8px; height: 12px;
+        transform: translateX(-50%); border-radius: 50% 50% 40% 40%;
+        background: radial-gradient(circle at 50% 70%, #fff3c8, #ffb15e 60%, transparent 78%);
+        filter: blur(0.4px);
       }
       .dshn-salon-door {
-        position: absolute; left: 9%; bottom: 20%; width: 96px; height: 168px;
-        transform: rotateY(24deg) translateZ(-150px);
-        border-radius: 6px 6px 0 0; border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 50%, transparent);
-        background: linear-gradient(180deg, color-mix(in srgb, var(--dsw-alias-bg-layer-2) 70%, transparent), transparent 85%);
-        box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);
+        position: absolute; left: 8%; bottom: 19%; width: 104px; height: 184px;
+        transform: rotateY(18deg) translateZ(-150px);
+        border-radius: 40px 40px 2px 2px;
+        border: 2px solid rgba(255, 208, 150, 0.12);
+        background:
+          linear-gradient(180deg, hsl(26 22% 13%), hsl(24 20% 8%)),
+          radial-gradient(70% 50% at 50% 22%, rgba(255, 194, 126, 0.22), transparent 72%);
+        box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.55);
       }
       .dshn-salon-door::after {
-        content: ''; position: absolute; inset: 8px 8px 0; border-radius: 4px 4px 0 0;
-        background: radial-gradient(70% 50% at 50% 22%, color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, transparent), transparent 72%);
-        opacity: 0.5;
+        content: ''; position: absolute; left: 50%; bottom: -26px; width: 260px; height: 90px;
+        transform: translateX(-50%) perspective(500px) rotateX(64deg);
+        background: radial-gradient(50% 50% at 50% 50%, rgba(255, 196, 126, 0.16), transparent 72%);
+        filter: blur(4px);
+      }
+      .dshn-salon-lamp {
+        position: absolute; left: 50%; top: 0; z-index: 3; width: 2px; height: 140px;
+        transform: translateX(-50%);
+        background: linear-gradient(180deg, rgba(255, 214, 160, 0.08), rgba(255, 214, 160, 0.42));
+      }
+      .dshn-salon-lamp::after {
+        content: ''; position: absolute; left: 50%; bottom: -14px; width: 66px; height: 22px;
+        transform: translateX(-50%);
+        border-radius: 8px 8px 26px 26px;
+        background: linear-gradient(180deg, hsl(32 24% 30%), hsl(28 20% 16%));
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 190, 120, 0.25);
+      }
+      .dshn-salon-cone {
+        position: absolute; left: 50%; top: 128px; z-index: 2; width: 880px; height: 560px;
+        transform: translateX(-50%);
+        background: linear-gradient(180deg, rgba(255, 198, 128, 0.17), rgba(255, 198, 128, 0.04) 55%, transparent 78%);
+        clip-path: polygon(46.5% 0, 53.5% 0, 100% 100%, 0 100%);
+        filter: blur(8px); pointer-events: none;
+      }
+      .dshn-salon-vignette {
+        position: absolute; inset: 0; z-index: 0; pointer-events: none;
+        background: radial-gradient(120% 90% at 50% 44%, transparent 52%, rgba(0, 0, 0, 0.42) 88%, rgba(0, 0, 0, 0.6));
       }
 
       /* ---- figures: people, not list rows ---- */
       .dshn-figure {
-        position: absolute; left: 50%; bottom: 21%;
+        position: absolute; left: 50%; bottom: 28%;
         transform: translateX(calc(-50% + var(--x, 0px))) translateZ(var(--z, 0px)) scale(var(--s, 1));
         transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 420ms ease, filter 300ms ease;
         display: flex; flex-direction: column; align-items: center; gap: 8px;
@@ -98,21 +204,42 @@
         to   { opacity: 1; transform: translateX(calc(-50% + var(--x, 0px))) translateZ(var(--z, 0px)) scale(var(--s, 1)); }
       }
       .dshn-figure.leaving { opacity: 0; filter: blur(2px); transform: translateX(calc(-50% + var(--door-x, -420px))) translateZ(-240px) scale(0.8); pointer-events: none; }
-      .dshn-figure.host { bottom: 46%; z-index: 1; }
+      .dshn-figure.host { bottom: 52%; z-index: 1; }
       .dshn-figure.self { bottom: 3%; z-index: 6; }
       .dshn-figure-body {
         position: relative; display: flex; align-items: flex-start; justify-content: center;
-        width: calc(96px * var(--s, 1)); height: calc(118px * var(--s, 1));
+        width: calc(138px * var(--s, 1)); height: calc(172px * var(--s, 1));
+      }
+      .dshn-figure-shadow {
+        position: absolute; left: 50%; bottom: -10px; width: 164px; height: 30px;
+        transform: translateX(-50%); border-radius: 50%;
+        background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.62), transparent 72%);
+        filter: blur(7px);
       }
       .dshn-figure-shoulders {
         position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-        width: 78px; height: 62px; border-radius: 38px 38px 10px 10px;
-        background: linear-gradient(180deg, hsl(var(--hue, 220) 30% 34%), hsl(var(--hue, 220) 26% 22%));
-        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
+        width: 122px; height: 74px; border-radius: 54px 54px 10px 10px;
+        background: linear-gradient(180deg, hsl(var(--hue, 220) 26% 26%), hsl(var(--hue, 220) 22% 15%));
+        box-shadow: inset 0 10px 24px rgba(0, 0, 0, 0.35), 0 16px 32px rgba(0, 0, 0, 0.4);
+      }
+      .dshn-figure-portrait {
+        position: relative; z-index: 1; width: 116px; height: 148px; margin-top: 2px;
+        border-radius: 58px 58px 12px 12px; overflow: hidden;
+        background: hsl(var(--hue, 220) 22% 18%);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 220, 178, 0.08);
+      }
+      .dshn-figure-portrait img {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+        filter: brightness(0.94) saturate(0.92) contrast(1.03);
+      }
+      .dshn-figure-portrait::after {
+        content: ''; position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(180deg, rgba(255, 214, 170, 0.1), transparent 26%, transparent 68%, rgba(0, 0, 0, 0.33));
+        box-shadow: inset 0 -18px 26px rgba(0, 0, 0, 0.35);
       }
       .dshn-figure-head {
         position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
-        width: 54px; height: 54px; border-radius: 50%; margin-top: 4px;
+        width: 72px; height: 72px; border-radius: 50%; margin-top: 30px;
         background: hsl(var(--hue, 220) 34% 30%); color: #fff; font-size: 17px; font-weight: 620;
         border: 1px solid color-mix(in srgb, #fff 16%, transparent);
         box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.28), 0 8px 22px rgba(0, 0, 0, 0.3);
@@ -121,13 +248,17 @@
       .dshn-figure-head img { width: 100%; height: 100%; object-fit: cover; }
       .dshn-figure.host .dshn-figure-head { background: linear-gradient(180deg, var(--dsw-alias-brand-primary), color-mix(in srgb, var(--dsw-alias-brand-primary) 70%, #000)); color: var(--dsw-alias-bg-base); }
       .dshn-figure.self .dshn-figure-head { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); }
+      .dshn-figure.talking .dshn-figure-portrait,
+      .dshn-figure.talking .dshn-figure-head {
+        box-shadow: 0 0 0 2px rgba(255, 214, 160, 0.55), 0 0 34px rgba(255, 186, 112, 0.4), 0 10px 26px rgba(0, 0, 0, 0.4);
+        filter: brightness(1.06);
+      }
       .dshn-figure-name {
         max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         padding: 2px 8px; border-radius: 999px; font-size: 11.5px;
         background: color-mix(in srgb, var(--dsw-alias-bg-base) 66%, transparent);
         color: var(--dsw-alias-label-secondary); backdrop-filter: blur(6px);
       }
-      .dshn-figure.talking .dshn-figure-head { box-shadow: 0 0 0 2px var(--dsw-alias-bg-base), 0 0 0 4px hsl(var(--hue, 220) 52% 58%), 0 10px 26px rgba(0, 0, 0, 0.36); }
       .dshn-figure.talking .dshn-figure-name { color: var(--dsw-alias-label-primary); }
       .dshn-figure-bubble {
         position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
@@ -190,8 +321,11 @@
       .dshn-salon-send:disabled { opacity: 0.4; cursor: default; }
       .dshn-salon-sheet select { margin: 4px 0 6px; width: 100%; }
       .dshn-salon-empty {
-        position: absolute; left: 50%; top: 54%; transform: translateX(-50%); z-index: 2;
-        font-size: 13px; color: var(--dsw-alias-label-secondary); opacity: 0.72; text-align: center;
+        position: absolute; left: 50%; top: 33%; transform: translateX(-50%); z-index: 2;
+        padding: 8px 14px; border-radius: 999px;
+        background: rgba(12, 9, 6, 0.42);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        font-size: 13px; color: var(--dsw-alias-label-secondary); opacity: 0.8; text-align: center;
       }
     `
 
@@ -697,6 +831,10 @@
         if (self === true) classes.push('self')
         if (talking === true) classes.push('talking')
         if (walking === true) classes.push('leaving')
+        const bust =
+          typeof portrait === 'string' && portrait !== ''
+            ? h('div', { className: 'dshn-figure-portrait' }, h('img', { src: imageUrl(portrait), alt: name }))
+            : h('div', { className: 'dshn-figure-head' }, salonInitials(name))
         return h(
           'div',
           {
@@ -708,12 +846,9 @@
           h(
             'div',
             { className: 'dshn-figure-body' },
+            h('div', { className: 'dshn-figure-shadow' }),
             h('div', { className: 'dshn-figure-shoulders' }),
-            h(
-              'div',
-              { className: 'dshn-figure-head' },
-              typeof portrait === 'string' && portrait !== '' ? h('img', { src: portrait, alt: name }) : salonInitials(name),
-            ),
+            bust,
           ),
           h('div', { className: 'dshn-figure-name' }, name),
         )
@@ -770,10 +905,22 @@
           h(
             'div',
             { className: 'dshn-salon-scene' },
+            h('div', { className: 'dshn-salon-vignette' }),
             h('div', { className: 'dshn-salon-backwall' }),
+            h('div', { className: 'dshn-salon-frame one' }),
+            h('div', { className: 'dshn-salon-frame two' }),
+            h('div', { className: 'dshn-salon-sconce left' }),
+            h('div', { className: 'dshn-salon-sconce right' }),
             h('div', { className: 'dshn-salon-door' }),
             h('div', { className: 'dshn-salon-floor' }),
+            h('div', { className: 'dshn-salon-rug' }),
+            h('div', { className: 'dshn-salon-floorpool' }),
+            h('div', { className: 'dshn-salon-cone' }),
+            h('div', { className: 'dshn-salon-lamp' }),
             h('div', { className: 'dshn-salon-table' }),
+            h('div', { className: 'dshn-salon-prop book' }),
+            h('div', { className: 'dshn-salon-prop cup' }),
+            h('div', { className: 'dshn-salon-prop candle' }),
             figureOf({
               key: 'host',
               who: 'host',
@@ -781,7 +928,7 @@
               host: true,
               x: 0,
               z: -300,
-              s: 0.84,
+              s: 0.88,
               talking: busy === 'host' || speaking === 'host',
             }),
             rooms.map((entry, index) => {
@@ -806,11 +953,11 @@
                 hue: salonHue(entry.id),
                 x: -460,
                 z: -120,
-                s: 0.78,
+                s: 0.9,
                 walking: true,
               }),
             ),
-            figureOf({ key: 'self', who: 'author', name: t0.salonYou, self: true, x: 0, z: 120, s: 0.82 }),
+            figureOf({ key: 'self', who: 'author', name: t0.salonYou, self: true, x: 0, z: 120, s: 0.94 }),
             rooms.length === 0
               ? h('div', { className: 'dshn-salon-empty' }, t0.salonEmpty)
               : null,
