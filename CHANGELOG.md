@@ -29,6 +29,12 @@
 - **The room looks like a room**: full-bleed plaster wall with a wooden wainscot, two sconces and two
   framed pictures, a pendant lamp with a light cone, a plank floor with a rug and a pool of light, a
   wooden table with a book, a cup and a candle, an arched door, and a vignette at the edges.
+- **Everyone has a face**: the host and the guests are chibi figures drawn as inline SVG — six looks
+  (maid, laurel, glasses, shawl, beret, flower) picked deterministically from the persona id, with the
+  name above the head and a slow breathing idle. Your own portrait, when uploaded, wins over the drawing.
+- **A café, not a stage**: cream plaster and dark wainscot, a tall arched window onto Paris rooftops at
+  dusk, wine velvet curtains, a gilt mirror and a painting, brass sconces, a five-candle chandelier, a
+  herringbone parquet, a wine-red rug, a marble table on a turned pedestal, and two bentwood chairs.
 - **Dusk, in the anime register** (after the 大肥鱼 theme family: `#4e8bf5`, `#7da8fa`, cream `#fff8ee`,
   pink `#ff9dbb`): the room is now a twilight — night-blue wall, an arched window with a moon and stars,
   a curtain, dust motes drifting up, manga speech bubbles (cream paper, ink outline, small tail), cream

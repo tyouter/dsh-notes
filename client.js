@@ -5064,11 +5064,17 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         --salon-blue: #7da8fa;
         --salon-blue-deep: #4e8bf5;
         --salon-pink: #ff9dbb;
+        --cafe-wall: #e7d9bf;
+        --cafe-wall2: #c8b194;
+        --cafe-wood: #6b452c;
+        --cafe-wood2: #33200f;
+        --cafe-gold: #c9a227;
+        --cafe-wine: #5c2231;
         position: relative; display: flex; flex-direction: column; width: 100%; height: 100%;
         padding-top: 42px;
         overflow: hidden; background:
-          radial-gradient(90% 60% at 50% 100%, rgba(255, 178, 140, 0.1), transparent 62%),
-          linear-gradient(180deg, #161c33 0%, #1c2444 42%, #2a2145 100%);
+          radial-gradient(70% 50% at 50% 96%, rgba(255, 176, 104, 0.16), transparent 66%),
+          linear-gradient(180deg, #241a24 0%, #2c2028 48%, #1c161c 100%);
       }
       .dshn-salon-head {
         position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -5090,56 +5096,60 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         perspective: 1000px; perspective-origin: 50% 42%;
       }
       .dshn-salon-backwall {
-        position: absolute; left: 0; right: 0; top: 0; bottom: 30%;
-        border-radius: 0;
+        position: absolute; left: 0; right: 0; top: 0; bottom: 0;
         background:
-          radial-gradient(56% 44% at 50% 6%, rgba(255, 206, 158, 0.18), transparent 66%),
-          radial-gradient(38% 32% at 16% 30%, rgba(125, 168, 250, 0.14), transparent 72%),
-          radial-gradient(40% 34% at 86% 26%, rgba(255, 157, 187, 0.1), transparent 72%),
-          linear-gradient(180deg, #171d37 0%, #1f2547 46%, #33284c 78%, #3a2a42 100%);
-        box-shadow: inset 0 0 140px rgba(6, 8, 22, 0.72);
-        transform: none;
+          radial-gradient(46% 40% at 50% 2%, rgba(255, 208, 152, 0.22), transparent 66%),
+          radial-gradient(34% 28% at 10% 26%, rgba(255, 190, 130, 0.1), transparent 70%),
+          linear-gradient(180deg, #f2e6cf 0%, #e5d5b8 50%, #cfb795 78%, #b99d78 100%);
+        box-shadow: inset 0 0 180px rgba(48, 26, 10, 0.5);
       }
-      /* wainscot: indigo wood panels along the bottom of the wall */
+      /* wainscot: the café's wood panelling, with a brass rail along the top */
       .dshn-salon-backwall::after {
-        content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26%;
+        content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 33%;
         background:
-          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0 2px, transparent 2px 74px),
-          linear-gradient(180deg, hsl(248 18% 18%), hsl(246 16% 10%));
-        border-top: 2px solid rgba(180, 200, 255, 0.14);
-        box-shadow: inset 0 12px 30px rgba(0, 0, 0, 0.35);
+          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0 2px, transparent 2px 92px),
+          repeating-linear-gradient(0deg, rgba(255, 220, 170, 0.05) 0 44px, rgba(0, 0, 0, 0.18) 44px 88px),
+          linear-gradient(180deg, #6b452c 0%, #4a2f1c 58%, #2a1810 100%);
+        border-top: 3px solid #a8763f;
+        box-shadow: inset 0 16px 36px rgba(0, 0, 0, 0.45), 0 -10px 26px rgba(0, 0, 0, 0.32);
       }
-      /* the window: night sky, a moon, a few stars, two mullions and a curtain */
+      /* the tall window: Paris rooftops at dusk, behind iron mullions */
       .dshn-salon-window {
-        position: absolute; right: 12%; top: 9%; width: 210px; height: 260px; z-index: 1;
-        border-radius: 90px 90px 6px 6px / 110px 110px 6px 6px;
-        border: 6px solid rgba(74, 60, 92, 0.9);
+        position: absolute; right: 11%; top: 7%; width: 236px; height: 300px; z-index: 1;
+        border-radius: 110px 110px 4px 4px / 130px 130px 4px 4px;
+        border: 9px solid #4a3120;
         background:
-          radial-gradient(circle at 68% 28%, #fff6de 0 18px, rgba(255, 240, 200, 0.5) 19px, transparent 44px),
-          radial-gradient(circle at 68% 28%, rgba(255, 246, 222, 0.22), transparent 62%),
-          radial-gradient(2px 2px at 22% 30%, #fff 40%, transparent 60%),
-          radial-gradient(2px 2px at 40% 18%, #fff 40%, transparent 60%),
-          radial-gradient(1.6px 1.6px at 30% 58%, #dfe8ff 40%, transparent 60%),
-          radial-gradient(1.8px 1.8px at 56% 72%, #fff 40%, transparent 60%),
-          radial-gradient(1.4px 1.4px at 78% 52%, #ffe9c9 40%, transparent 60%),
-          linear-gradient(180deg, #101732 0%, #1b2550 46%, #3d3566 82%, #6a4a63 100%);
-        box-shadow: 0 0 40px rgba(125, 168, 250, 0.22), inset 0 0 40px rgba(10, 14, 32, 0.7);
+          radial-gradient(circle at 70% 26%, #fff4d8 0 16px, rgba(255, 238, 200, 0.45) 17px, transparent 40px),
+          radial-gradient(circle at 70% 26%, rgba(255, 238, 200, 0.2), transparent 62%),
+          radial-gradient(1.6px 1.6px at 24% 26%, #fff 40%, transparent 60%),
+          radial-gradient(1.6px 1.6px at 44% 16%, #fff 40%, transparent 60%),
+          radial-gradient(1.4px 1.4px at 34% 52%, #ffe9c9 40%, transparent 60%),
+          linear-gradient(180deg, #1d2340 0%, #333a63 34%, #7d5470 64%, #d99070 86%, #f1b184 100%);
+        box-shadow: 0 0 44px rgba(255, 186, 120, 0.16), inset 0 0 40px rgba(20, 12, 20, 0.6);
+        overflow: hidden;
       }
       .dshn-salon-window::before {
-        content: ''; position: absolute; inset: 0;
+        content: ''; position: absolute; inset: 0; z-index: 2;
         background:
-          linear-gradient(90deg, transparent 47.5%, rgba(70, 60, 92, 0.9) 47.5% 52.5%, transparent 52.5%),
-          linear-gradient(180deg, transparent 38%, rgba(70, 60, 92, 0.9) 38% 41%, transparent 41%);
+          linear-gradient(90deg, transparent 48%, #3d2a1c 48% 52%, transparent 52%),
+          linear-gradient(180deg, transparent 44%, #3d2a1c 44% 46.5%, transparent 46.5%),
+          linear-gradient(180deg, transparent 84%, rgba(38, 24, 16, 0.92) 84%);
+      }
+      .dshn-salon-window::after {
+        content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 1;
+        background: linear-gradient(180deg, #2b2130, #171220);
+        clip-path: polygon(0 100%, 0 62%, 6% 62%, 6% 48%, 12% 48%, 12% 66%, 18% 66%, 18% 54%, 26% 54%, 26% 70%, 33% 70%, 33% 44%, 39% 44%, 39% 30%, 42% 30%, 42% 44%, 47% 44%, 47% 64%, 55% 64%, 55% 40%, 62% 40%, 62% 56%, 70% 56%, 70% 36%, 74% 36%, 74% 56%, 82% 56%, 82% 46%, 90% 46%, 90% 62%, 96% 62%, 96% 52%, 100% 52%, 100% 100%);
+        opacity: 0.95;
       }
       .dshn-salon-curtain {
-        position: absolute; z-index: 2; top: 9%; right: 7.2%; width: 30px; height: 258px;
-        border-radius: 3px 3px 22px 22px;
+        position: absolute; z-index: 3; top: 7%; right: 6.4%; width: 34px; height: 296px;
+        border-radius: 3px 3px 20px 20px;
         background:
-          repeating-linear-gradient(90deg, rgba(255, 190, 214, 0.34) 0 4px, rgba(150, 86, 128, 0.22) 4px 9px, rgba(255, 220, 236, 0.18) 9px 13px),
-          linear-gradient(90deg, rgba(255, 157, 187, 0.42), rgba(120, 70, 116, 0.5));
+          repeating-linear-gradient(90deg, rgba(255, 200, 190, 0.22) 0 4px, rgba(120, 40, 60, 0.5) 4px 10px, rgba(190, 90, 108, 0.3) 10px 14px),
+          linear-gradient(90deg, #7d2f42, #4e1b2a);
         filter: blur(0.3px);
-        transform: rotate(1.4deg);
-        box-shadow: -4px 0 18px rgba(0, 0, 0, 0.28);
+        transform: rotate(1.2deg);
+        box-shadow: -5px 0 20px rgba(0, 0, 0, 0.4);
       }
       .dshn-salon-motes { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
       .dshn-salon-motes span {
@@ -5154,46 +5164,65 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         100% { transform: translateY(-62vh) translateX(var(--sway, 24px)) scale(1.1); opacity: 0; }
       }
       .dshn-salon-frame {
-        position: absolute; z-index: 1; border-radius: 3px;
-        border: 3px solid hsl(36 34% 34%);
-        background: linear-gradient(160deg, hsl(30 18% 16%), hsl(28 14% 9%));
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+        position: absolute; z-index: 1; border-radius: 4px;
+        border: 5px solid #b98b45;
+        background: linear-gradient(160deg, #2a211c, #14100d);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 226, 176, 0.25), 0 0 0 1px rgba(60, 36, 16, 0.6);
       }
       .dshn-salon-frame::after {
-        content: ''; position: absolute; inset: 8%; border-radius: 2px;
-        background: radial-gradient(60% 60% at 40% 30%, rgba(255, 220, 170, 0.1), transparent 70%);
+        content: ''; position: absolute; inset: 6%; border-radius: 2px;
+        background: radial-gradient(60% 60% at 38% 26%, rgba(255, 226, 176, 0.22), transparent 70%);
       }
-      .dshn-salon-frame.one { left: 20%; top: 12%; width: 92px; height: 120px; transform: rotate(-1.2deg); }
-      .dshn-salon-frame.two { left: 33%; top: 19%; width: 62px; height: 82px; transform: rotate(1.6deg); }
+      .dshn-salon-frame.one { left: 15%; top: 9%; width: 104px; height: 148px; transform: rotate(-1deg); }
+      .dshn-salon-frame.one::after {
+        background:
+          linear-gradient(115deg, transparent 46%, rgba(255, 240, 210, 0.32) 46% 52%, transparent 52%),
+          linear-gradient(180deg, rgba(120, 96, 70, 0.55), rgba(46, 34, 26, 0.85));
+      }
+      .dshn-salon-frame.two { left: 30%; top: 13%; width: 96px; height: 74px; transform: rotate(1.4deg); }
+      .dshn-salon-frame.two::after {
+        background: linear-gradient(180deg, #7a5a64 0%, #c98d6c 44%, #3d3040 100%);
+        opacity: 0.9;
+      }
       .dshn-salon-sconce {
-        position: absolute; z-index: 2; width: 84px; height: 84px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(255, 196, 120, 0.34), rgba(255, 176, 96, 0.1) 45%, transparent 70%);
-        filter: blur(6px);
+        position: absolute; z-index: 2; width: 120px; height: 120px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 196, 120, 0.4), rgba(255, 176, 96, 0.14) 42%, transparent 70%);
+        filter: blur(7px);
       }
-      .dshn-salon-sconce.left { left: 7%; top: 40%; }
-      .dshn-salon-sconce.right { right: 7%; top: 40%; }
+      .dshn-salon-sconce::after {
+        content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 14px;
+        transform: translate(-50%, -50%); border-radius: 50% 50% 40% 40%;
+        background: radial-gradient(circle at 50% 30%, #fff8de, #ffca80 70%, transparent 74%);
+        box-shadow: 0 0 26px rgba(255, 206, 140, 0.8);
+      }
+      .dshn-salon-sconce.left { left: 4%; top: 36%; }
+      .dshn-salon-sconce.right { right: 4%; top: 36%; }
+      /* parquet, laid in a herringbone; the planks warm up under the chandelier */
       .dshn-salon-floor {
         position: absolute; left: 0; right: 0; bottom: 0; height: 48%;
         transform: none;
         clip-path: polygon(20% 0, 80% 0, 116% 100%, -16% 100%);
         background:
-          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0 2px, transparent 2px 78px),
-          repeating-linear-gradient(0deg, rgba(190, 205, 255, 0.03) 0 46px, rgba(8, 10, 26, 0.16) 46px 92px),
-          linear-gradient(180deg, #2f2c4f 0%, #242440 52%, #191a30 100%);
-        box-shadow: inset 0 0 80px rgba(6, 8, 22, 0.6);
+          repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.26) 0 2px, transparent 2px 34px),
+          repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.2) 0 2px, transparent 2px 34px),
+          repeating-linear-gradient(45deg, rgba(255, 214, 150, 0.05) 0 16px, transparent 16px 34px),
+          linear-gradient(180deg, #6b4a30 0%, #4a3120 46%, #2c1c11 100%);
+        box-shadow: inset 0 0 90px rgba(20, 10, 4, 0.66);
       }
       .dshn-salon-floor::after {
         content: ''; position: absolute; inset: 0;
-        background: radial-gradient(34% 30% at 50% 18%, rgba(255, 196, 140, 0.16), transparent 70%);
+        background: radial-gradient(36% 34% at 50% 16%, rgba(255, 196, 140, 0.2), transparent 72%);
       }
+      /* a wine-red Persian rug, with a brass border */
       .dshn-salon-rug {
-        position: absolute; left: 50%; bottom: 9%; width: min(640px, 70%); height: 230px;
+        position: absolute; left: 50%; bottom: 8%; width: min(660px, 72%); height: 240px;
         transform: translateX(-50%) perspective(900px) rotateX(72deg);
         border-radius: 50%;
         background:
-          repeating-radial-gradient(circle at 50% 50%, rgba(255, 210, 160, 0.028) 0 10px, transparent 10px 34px),
-          radial-gradient(60% 60% at 50% 45%, hsl(16 30% 19%), hsl(14 26% 10%) 75%);
-        box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5), 0 20px 50px rgba(0, 0, 0, 0.35);
+          repeating-radial-gradient(circle at 50% 50%, rgba(255, 210, 160, 0.05) 0 8px, transparent 8px 30px),
+          radial-gradient(58% 58% at 50% 45%, #6d2a36 0%, #4a1c28 58%, #2e1018 100%);
+        border: 3px solid rgba(201, 162, 39, 0.55);
+        box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.55), 0 22px 50px rgba(0, 0, 0, 0.4);
       }
       .dshn-salon-floorpool {
         position: absolute; left: 50%; bottom: 8%; width: min(760px, 84%); height: 260px;
@@ -5203,34 +5232,47 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         filter: blur(6px);
         z-index: 0;
       }
+      /* the table: marble top, brass rim, a turned pedestal */
       .dshn-salon-table {
-        position: absolute; left: 50%; bottom: 18%; width: min(560px, 62%); height: 156px;
+        position: absolute; left: 50%; bottom: 17%; width: min(560px, 60%); height: 160px;
         transform: translate(-50%, 0) rotateX(66deg) translateZ(-30px);
         border-radius: 50%;
         background:
-          radial-gradient(70% 60% at 50% 34%, rgba(255, 224, 180, 0.16), transparent 60%),
-          repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 3px, transparent 3px 42px),
-          radial-gradient(60% 60% at 50% 40%, hsl(28 30% 24%), hsl(24 24% 13%) 78%);
-        border: 1px solid rgba(255, 214, 160, 0.14);
-        box-shadow: 0 34px 80px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(0, 0, 0, 0.4);
+          radial-gradient(60% 54% at 50% 34%, rgba(255, 244, 224, 0.5), transparent 62%),
+          repeating-linear-gradient(112deg, rgba(120, 96, 72, 0.16) 0 6px, transparent 6px 22px),
+          radial-gradient(58% 58% at 50% 40%, #efe2c8 0%, #d8c4a2 56%, #b39a76 100%);
+        border: 3px solid #b98b45;
+        box-shadow: 0 34px 80px rgba(0, 0, 0, 0.55), inset 0 0 34px rgba(90, 62, 34, 0.3);
+      }
+      .dshn-salon-table::after {
+        content: ''; position: absolute; left: 50%; top: 96%; width: 78px; height: 150px;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, #2a1a10, #6b452c 44%, #8a5c38 52%, #3a2415);
+        clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%);
+        z-index: -1;
       }
       .dshn-salon-prop { position: absolute; z-index: 3; }
       .dshn-salon-prop.cup {
-        left: calc(50% + 54px); bottom: 27%; width: 38px; height: 30px;
-        border-radius: 6px 6px 14px 14px;
-        background: linear-gradient(180deg, hsl(34 22% 38%), hsl(30 20% 24%));
-        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4), inset 0 2px 3px rgba(255, 230, 190, 0.3);
+        left: calc(50% + 58px); bottom: 27%; width: 34px; height: 30px;
+        border-radius: 6px 6px 13px 13px;
+        background: linear-gradient(180deg, #fbf7ee, #d9d2c4 62%, #b9b0a0);
+        box-shadow: 0 8px 14px rgba(0, 0, 0, 0.35), inset 0 2px 2px rgba(255, 255, 255, 0.7);
+      }
+      .dshn-salon-prop.cup::after {
+        content: ''; position: absolute; right: -12px; top: 5px; width: 14px; height: 14px;
+        border: 3px solid #d9d2c4; border-radius: 50%; border-left-color: transparent;
       }
       .dshn-salon-prop.book {
-        left: calc(50% - 96px); bottom: 26.5%; width: 66px; height: 12px; border-radius: 2px;
-        background: linear-gradient(180deg, hsl(2 34% 32%), hsl(2 30% 22%));
+        left: calc(50% - 104px); bottom: 26.5%; width: 70px; height: 13px; border-radius: 2px;
+        background: linear-gradient(180deg, #7d2f42, #4e1b2a 60%, #2e1018);
+        border-left: 4px solid #d8c4a2;
         box-shadow: 0 8px 14px rgba(0, 0, 0, 0.45);
         transform: rotate(-4deg);
       }
       .dshn-salon-prop.candle {
-        left: calc(50% - 12px); bottom: 27.5%; width: 10px; height: 34px; border-radius: 3px;
-        background: linear-gradient(180deg, hsl(40 40% 74%), hsl(36 30% 54%));
-        box-shadow: 0 0 26px 8px rgba(255, 190, 110, 0.22);
+        left: calc(50% - 12px); bottom: 27.5%; width: 10px; height: 36px; border-radius: 3px;
+        background: linear-gradient(180deg, #fbf0d2, #e2c893);
+        box-shadow: 0 0 30px 10px rgba(255, 190, 110, 0.22);
       }
       .dshn-salon-prop.candle::after {
         content: ''; position: absolute; left: 50%; top: -11px; width: 8px; height: 12px;
@@ -5238,33 +5280,63 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         background: radial-gradient(circle at 50% 70%, #fff3c8, #ffb15e 60%, transparent 78%);
         filter: blur(0.4px);
       }
-      .dshn-salon-door {
-        position: absolute; left: 8%; bottom: 19%; width: 104px; height: 184px;
-        transform: rotateY(18deg) translateZ(-150px);
-        border-radius: 40px 40px 2px 2px;
-        border: 2px solid rgba(190, 205, 255, 0.16);
+      /* two bentwood chairs, waiting at the table */
+      .dshn-salon-chair {
+        position: absolute; bottom: 20%; width: 120px; height: 190px; z-index: 2;
+        border-radius: 50% 50% 0 0 / 34% 34% 0 0;
         background:
-          linear-gradient(180deg, #2a2a4c, #171a30),
-          radial-gradient(70% 50% at 50% 22%, rgba(255, 196, 140, 0.18), transparent 72%);
-        box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.55), 0 0 40px rgba(125, 168, 250, 0.08);
+          radial-gradient(60% 60% at 50% 30%, rgba(255, 220, 170, 0.16), transparent 70%),
+          linear-gradient(180deg, #6b452c, #3a2415 70%, #241408);
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+        opacity: 0.92;
+      }
+      .dshn-salon-chair::after {
+        content: ''; position: absolute; left: 18%; right: 18%; top: 26%; bottom: 18%;
+        border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+        border: 3px solid rgba(255, 216, 168, 0.14);
+      }
+      .dshn-salon-chair.left { left: calc(50% - 300px); transform: rotate(-4deg) perspective(600px) rotateY(24deg); }
+      .dshn-salon-chair.right { right: calc(50% - 300px); transform: rotate(4deg) perspective(600px) rotateY(-24deg); }
+      .dshn-salon-door {
+        position: absolute; left: 6%; bottom: 18%; width: 112px; height: 196px;
+        transform: rotateY(16deg) translateZ(-150px);
+        border-radius: 54px 54px 2px 2px;
+        border: 4px solid #8a5c38;
+        background:
+          linear-gradient(180deg, #6b452c, #3a2415 62%, #241408),
+          radial-gradient(70% 50% at 50% 22%, rgba(255, 196, 140, 0.2), transparent 72%);
+        box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.6), 0 0 44px rgba(255, 186, 120, 0.1);
       }
       .dshn-salon-door::after {
-        content: ''; position: absolute; left: 50%; bottom: -26px; width: 260px; height: 90px;
+        content: ''; position: absolute; left: 50%; bottom: -30px; width: 260px; height: 92px;
         transform: translateX(-50%) perspective(500px) rotateX(64deg);
-        background: radial-gradient(50% 50% at 50% 50%, rgba(255, 196, 126, 0.16), transparent 72%);
+        background: radial-gradient(50% 50% at 50% 50%, rgba(255, 204, 150, 0.18), transparent 72%);
         filter: blur(4px);
       }
+      /* the chandelier: a brass stem, three arms, five candles */
       .dshn-salon-lamp {
-        position: absolute; left: 50%; top: 0; z-index: 3; width: 2px; height: 140px;
+        position: absolute; left: 50%; top: 0; z-index: 3; width: 3px; height: 132px;
         transform: translateX(-50%);
-        background: linear-gradient(180deg, rgba(255, 214, 160, 0.08), rgba(255, 214, 160, 0.42));
+        background: linear-gradient(180deg, rgba(201, 162, 39, 0.2), #c9a227 74%, #7a5a12);
+      }
+      .dshn-salon-lamp::before {
+        content: ''; position: absolute; left: 50%; top: 118px; width: 300px; height: 46px;
+        transform: translateX(-50%);
+        background:
+          radial-gradient(7px 9px at 12% 30%, #ffd9a0, rgba(255, 190, 120, 0) 70%),
+          radial-gradient(7px 9px at 30% 12%, #ffd9a0, rgba(255, 190, 120, 0) 70%),
+          radial-gradient(8px 10px at 50% 34%, #ffe6bd, rgba(255, 190, 120, 0) 70%),
+          radial-gradient(7px 9px at 70% 12%, #ffd9a0, rgba(255, 190, 120, 0) 70%),
+          radial-gradient(7px 9px at 88% 30%, #ffd9a0, rgba(255, 190, 120, 0) 70%);
+        filter: blur(1px);
+        box-shadow: 0 0 60px rgba(255, 190, 120, 0.35);
       }
       .dshn-salon-lamp::after {
-        content: ''; position: absolute; left: 50%; bottom: -14px; width: 66px; height: 22px;
+        content: ''; position: absolute; left: 50%; bottom: -12px; width: 74px; height: 26px;
         transform: translateX(-50%);
-        border-radius: 8px 8px 26px 26px;
-        background: linear-gradient(180deg, hsl(32 24% 30%), hsl(28 20% 16%));
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 190, 120, 0.25);
+        border-radius: 6px 6px 30px 30px;
+        background: linear-gradient(180deg, #c9a227, #7a5a12);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 196, 120, 0.3);
       }
       .dshn-salon-cone {
         position: absolute; left: 50%; top: 128px; z-index: 2; width: 880px; height: 560px;
@@ -5294,8 +5366,21 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       .dshn-figure.host { bottom: 52%; z-index: 1; }
       .dshn-figure.self { bottom: 3%; z-index: 6; }
       .dshn-figure-body {
-        position: relative; display: flex; align-items: flex-start; justify-content: center;
-        width: calc(138px * var(--s, 1)); height: calc(172px * var(--s, 1));
+        position: relative; display: flex; align-items: flex-end; justify-content: center;
+        width: calc(150px * var(--s, 1));
+      }
+      .dshn-figure-model {
+        position: relative; z-index: 1; display: block; width: 100%; height: auto;
+        filter: drop-shadow(0 14px 22px rgba(6, 8, 20, 0.5));
+        animation: dshn-breathe 6.4s ease-in-out infinite;
+        -webkit-user-drag: none; user-select: none;
+      }
+      @keyframes dshn-breathe {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-2px) scale(1.007); }
+      }
+      .dshn-figure.talking .dshn-figure-model {
+        filter: drop-shadow(0 0 18px rgba(255, 214, 170, 0.5)) drop-shadow(0 14px 22px rgba(6, 8, 20, 0.5));
       }
       .dshn-figure-shadow {
         position: absolute; left: 50%; bottom: -10px; width: 164px; height: 30px;
@@ -5458,6 +5543,87 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       let sum = 7
       for (let i = 0; i < text.length; i += 1) sum = (sum * 31 + text.charCodeAt(i)) % 360
       return sum
+    }
+
+    /**
+     * Chibi models: one drawing, many costumes.
+     *
+     * Every guest gets the same body plan (a big head, a small bust) and a look derived from its id —
+     * so the room reads as one cast of models, not a pile of unrelated pictures. The host always wears
+     * the whale-maid look. Faces are inline SVG: no files, no network, deterministic.
+     */
+    const SALON_LOOKS = [
+      { hair: '#3c56b8', hair2: '#7c96ef', eye: '#2c5ad0', skin: '#ffe3d3', skin2: '#f6c3ac', cloth: '#1e2a54', accent: '#ff9dbb', extra: 'maid' },
+      { hair: '#8a5a3c', hair2: '#c08a62', eye: '#6b4326', skin: '#ffdfc9', skin2: '#f0bda2', cloth: '#3b2f2a', accent: '#c9a227', extra: 'laurel' },
+      { hair: '#26262e', hair2: '#5d5d6e', eye: '#3a3a46', skin: '#ffdfc9', skin2: '#edb9a0', cloth: '#2b2b33', accent: '#8fa3c8', extra: 'glasses' },
+      { hair: '#7a2f2a', hair2: '#c76a4e', eye: '#a8452f', skin: '#ffe2cf', skin2: '#f2c0a6', cloth: '#3d2438', accent: '#e0b25c', extra: 'shawl' },
+      { hair: '#2f6b58', hair2: '#69ad8c', eye: '#2f7d63', skin: '#ffe4d2', skin2: '#f3c1a7', cloth: '#243b34', accent: '#d9c27a', extra: 'beret' },
+      { hair: '#5d4a8f', hair2: '#9a86cf', eye: '#5a4bb0', skin: '#ffe0cd', skin2: '#f0bba2', cloth: '#2a2545', accent: '#ffd27a', extra: 'flower' },
+    ]
+
+    function salonLookFor(id, host) {
+      if (host === true) return SALON_LOOKS[0]
+      return SALON_LOOKS[salonHue(id) % SALON_LOOKS.length]
+    }
+
+    function salonFigureSvg(look) {
+      const head = look.extra === 'maid'
+        ? `<path d="M52 74 Q110 34 168 74 L168 62 Q110 20 52 62 Z" fill="#fdfbf6"/>
+           <path d="M52 62 Q110 22 168 62" stroke="#e7dfd0" stroke-width="7" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>`
+        : look.extra === 'laurel'
+          ? `<path d="M54 86 Q70 56 110 48 Q150 56 166 86" stroke="${look.accent}" stroke-width="7" fill="none" stroke-linecap="round"/>
+             <g fill="${look.accent}"><ellipse cx="66" cy="70" rx="7" ry="12" transform="rotate(-40 66 70)"/><ellipse cx="86" cy="56" rx="7" ry="12" transform="rotate(-20 86 56)"/><ellipse cx="134" cy="56" rx="7" ry="12" transform="rotate(20 134 56)"/><ellipse cx="154" cy="70" rx="7" ry="12" transform="rotate(40 154 70)"/></g>`
+          : look.extra === 'glasses'
+            ? `<g fill="none" stroke="#3a3a46" stroke-width="4"><circle cx="86" cy="120" r="21"/><circle cx="134" cy="120" r="21"/><path d="M107 118 Q110 114 113 118"/></g>`
+            : look.extra === 'shawl'
+              ? `<path d="M44 168 Q110 150 176 168 L176 214 Q110 196 44 214 Z" fill="${look.accent}" opacity="0.42"/>`
+              : look.extra === 'beret'
+                ? `<path d="M58 76 Q74 40 128 44 Q168 48 168 76 Q120 64 58 76 Z" fill="${look.cloth}"/><circle cx="138" cy="46" r="6" fill="${look.accent}"/>`
+                : look.extra === 'flower'
+                  ? `<g transform="translate(148 74)"><circle r="9" fill="${look.accent}"/><circle cx="10" cy="4" r="8" fill="${look.accent}"/><circle cx="-10" cy="4" r="8" fill="${look.accent}"/><circle cx="0" cy="-10" r="8" fill="${look.accent}"/><circle cx="0" cy="0" r="4" fill="#fff3d0"/></g>`
+                  : ''
+      const tail = look.extra === 'maid'
+        ? `<path d="M176 214 Q206 202 208 226 Q196 246 168 240 Z" fill="${look.hair}"/>`
+        : ''
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 262" preserveAspectRatio="xMidYMax meet">
+        <defs>
+          <linearGradient id="hair" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="${look.hair2}"/><stop offset="0.55" stop-color="${look.hair}"/><stop offset="1" stop-color="${look.hair}"/></linearGradient>
+          <radialGradient id="skin" cx="0.5" cy="0.36" r="0.68"><stop offset="0" stop-color="${look.skin}"/><stop offset="0.72" stop-color="${look.skin}"/><stop offset="1" stop-color="${look.skin2}"/></radialGradient>
+          <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${look.cloth}" stop-opacity="0.92"/><stop offset="1" stop-color="${look.cloth}"/></linearGradient>
+        </defs>
+        <path d="M110 16 C 58 16 38 58 38 104 C 38 158 26 202 20 252 L 200 252 C 194 202 182 158 182 104 C 182 58 162 16 110 16 Z" fill="url(#hair)"/>
+        <rect x="94" y="146" width="32" height="34" rx="12" fill="${look.skin2}"/>
+        <path d="M110 172 C 70 172 44 194 40 236 L 40 262 L 180 262 L 180 236 C 176 194 150 172 110 172 Z" fill="url(#cloth)"/>
+        <path d="M84 178 L110 208 L136 178 L128 172 L110 194 L92 172 Z" fill="#fdfbf6" opacity="0.92"/>
+        <circle cx="110" cy="206" r="5" fill="${look.accent}"/>
+        ${tail}
+        <ellipse cx="110" cy="112" rx="57" ry="55" fill="url(#skin)"/>
+        <ellipse cx="54" cy="120" rx="9" ry="13" fill="${look.skin2}"/>
+        <ellipse cx="166" cy="120" rx="9" ry="13" fill="${look.skin2}"/>
+        <path d="M110 48 C 70 48 50 76 50 104 C 50 112 51 118 54 124 C 58 100 68 86 82 78 C 94 96 126 96 138 78 C 152 86 162 100 166 124 C 169 118 170 112 170 104 C 170 76 150 48 110 48 Z" fill="url(#hair)"/>
+        <path d="M52 104 C 46 132 50 158 62 174 C 66 150 62 128 58 112 Z" fill="${look.hair}"/>
+        <path d="M168 104 C 174 132 170 158 158 174 C 154 150 158 128 162 112 Z" fill="${look.hair}"/>
+        <ellipse cx="87" cy="120" rx="16" ry="18" fill="#fffdf8"/>
+        <ellipse cx="133" cy="120" rx="16" ry="18" fill="#fffdf8"/>
+        <circle cx="87" cy="121" r="11.5" fill="${look.eye}"/>
+        <circle cx="133" cy="121" r="11.5" fill="${look.eye}"/>
+        <circle cx="87" cy="122" r="6" fill="#1c2033"/>
+        <circle cx="133" cy="122" r="6" fill="#1c2033"/>
+        <circle cx="83" cy="117" r="4.4" fill="#ffffff"/>
+        <circle cx="129" cy="117" r="4.4" fill="#ffffff"/>
+        <circle cx="91" cy="126" r="2" fill="#ffffff" opacity="0.8"/>
+        <circle cx="137" cy="126" r="2" fill="#ffffff" opacity="0.8"/>
+        <path d="M74 100 Q87 94 100 100" stroke="#4a3b3b" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <path d="M120 100 Q133 94 146 100" stroke="#4a3b3b" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="72" cy="140" rx="10" ry="5" fill="#ff9d9d" opacity="0.35"/>
+        <ellipse cx="148" cy="140" rx="10" ry="5" fill="#ff9d9d" opacity="0.35"/>
+        <path d="M102 145 Q110 152 118 145" stroke="#a34a44" stroke-width="3" fill="none" stroke-linecap="round"/>
+        ${head}
+      </svg>`
+    }
+
+    function salonFigureFigure(look) {
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(salonFigureSvg(look))}`
     }
 
     /**
@@ -5933,10 +6099,11 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         if (self === true) classes.push('self')
         if (talking === true) classes.push('talking')
         if (walking === true) classes.push('leaving')
+        const look = salonLookFor(who, host)
         const bust =
           typeof portrait === 'string' && portrait !== ''
             ? h('div', { className: 'dshn-figure-portrait' }, h('img', { src: imageUrl(portrait), alt: name }))
-            : h('div', { className: 'dshn-figure-head' }, salonInitials(name))
+            : h('img', { className: 'dshn-figure-model', src: salonFigureFigure(look), alt: name, draggable: false })
         return h(
           'div',
           {
@@ -5945,14 +6112,13 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
             style: { '--x': `${x}px`, '--z': `${z}px`, '--s': s, '--hue': hue ?? 220, '--door-x': '-460px' },
           },
           bubble === null ? null : h('div', { className: self === true ? 'dshn-figure-bubble self' : 'dshn-figure-bubble' }, bubble.text),
+          h('div', { className: 'dshn-figure-name' }, name),
           h(
             'div',
             { className: 'dshn-figure-body' },
             h('div', { className: 'dshn-figure-shadow' }),
-            h('div', { className: 'dshn-figure-shoulders' }),
             bust,
           ),
-          h('div', { className: 'dshn-figure-name' }, name),
         )
       }
       const status =
@@ -6036,6 +6202,8 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
             h('div', { className: 'dshn-salon-floor' }),
             h('div', { className: 'dshn-salon-rug' }),
             h('div', { className: 'dshn-salon-floorpool' }),
+            h('div', { className: 'dshn-salon-chair left' }),
+            h('div', { className: 'dshn-salon-chair right' }),
             h('div', { className: 'dshn-salon-cone' }),
             h('div', { className: 'dshn-salon-lamp' }),
             h('div', { className: 'dshn-salon-table' }),
