@@ -26,6 +26,14 @@
 - **Portraits**: a persona can carry a portrait (`assets/<file>` in the vault). Upload or remove it on the
   persona page; the room draws it as the figure, and falls back to the initial letter. Presets can wear a
   portrait too — it becomes an overlay that one *reset* removes.
+- **The room is a real 3D scene now**: three.js (r149, vendored, no install) draws a plaster
+  wall with a wood wainscot, a Paris window onto the dusk, brass sconces, a five-candle chandelier,
+  herringbone parquet, a wine rug, a marble table on a pedestal and two chairs. The people are no
+  longer pictures: each is a small mesh doll with a toon gradient and a soft ink outline, built from
+  the same primitives with a look chosen by persona id. Guests walk in from the door, take a seat,
+  and walk back out when dismissed; a guest the author names is created and walks in.
+- Bubbles are pinned to a projected head position and clamped to the screen, so a guest near the
+  edge no longer clips its own line.
 - **The room looks like a room**: full-bleed plaster wall with a wooden wainscot, two sconces and two
   framed pictures, a pendant lamp with a light cone, a plank floor with a rug and a pool of light, a
   wooden table with a book, a cup and a candle, an arched door, and a vignette at the edges.

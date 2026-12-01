@@ -45,8 +45,9 @@ const React = {
 }
 
 globalThis.fetch = async () => ({ status: 200, json: async () => ({ ok: true, data: {} }) })
+globalThis.__factories = new Map()
 globalThis.window = {
-  __ModuleLoader__: { load: (definition) => { globalThis.__factory = definition.factory } },
+  __ModuleLoader__: { load: (definition) => { globalThis.__factories.set(definition.id, definition.factory) } },
   addEventListener() {},
   removeEventListener() {},
 }
@@ -66,10 +67,16 @@ await mkdir(fixtures, { recursive: true })
 await mkdir(previewDir, { recursive: true })
 await writeFile(join(fixtures, 'client.mjs'), await readFile(join(packageDir, 'client.js'), 'utf8'), 'utf8')
 await import(pathToFileURL(join(fixtures, 'client.mjs')).href)
-globalThis.__factory((name) => {
+let threeNamespace = null
+const load = (name) => {
   if (name === 'react') return React
+  if (name === 'three') {
+    if (threeNamespace === null) threeNamespace = globalThis.__factories.get('three')(load)
+    return threeNamespace
+  }
   throw new Error(`unexpected require: ${name}`)
-})
+}
+globalThis.__factories.get('@tyouter/dsh-notes')(load)
 
 const { renderMarkdown, renderNoteBody, renumberByTemplate, splitNoteTitle, preserveMarkup, fidelityReport, fidelityIssues, repairCoverage, assembleIndexedLines, isCovered, typographyIssues } = globalThis.__dshNotesInternals
 if (renumberByTemplate === undefined) throw new Error('test seam does not expose the transforms')

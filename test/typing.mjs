@@ -42,7 +42,8 @@ const React = {
 }
 
 globalThis.fetch = async () => ({ status: 200, json: async () => ({ ok: true, data: {} }) })
-globalThis.window = { __ModuleLoader__: { load: (definition) => { globalThis.__factory = definition.factory } }, addEventListener() {}, removeEventListener() {} }
+globalThis.__factories = new Map()
+globalThis.window = { __ModuleLoader__: { load: (definition) => { globalThis.__factories.set(definition.id, definition.factory) } }, addEventListener() {}, removeEventListener() {} }
 globalThis.localStorage = { getItem: () => 'zh' }
 Object.defineProperty(globalThis, 'navigator', { value: { language: 'zh-CN' }, configurable: true })
 globalThis.setInterval = () => 0
@@ -58,10 +59,16 @@ const check = (label, condition, detail = '') => {
 await mkdir(fixtures, { recursive: true })
 await writeFile(join(fixtures, 'client.mjs'), await readFile(join(packageDir, 'client.js'), 'utf8'), 'utf8')
 await import(pathToFileURL(join(fixtures, 'client.mjs')).href)
-globalThis.__factory((name) => {
+let threeNamespace = null
+const load = (name) => {
   if (name === 'react') return React
+  if (name === 'three') {
+    if (threeNamespace === null) threeNamespace = globalThis.__factories.get('three')(load)
+    return threeNamespace
+  }
   throw new Error(`unexpected require: ${name}`)
-})
+}
+globalThis.__factories.get('@tyouter/dsh-notes')(load)
 
 const internals = globalThis.__dshNotesInternals
 const { autoBulletLine, continueBulletLine, spaceBurstLine, backspaceLine, suggestionChunks, repetitionSuggestion } = internals

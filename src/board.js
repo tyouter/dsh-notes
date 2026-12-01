@@ -2157,12 +2157,16 @@
             : null,
         ),
         salonOpen
-          ? h(Salon, {
-              draft,
-              onAuthor: (text) => insertAuthor(text),
-              onRemark: (name, text) => insertQuote(name, text),
-              onClose: () => setSalonOpen(false),
-            })
+          ? h(
+              SalonBoundary,
+              { onClose: () => setSalonOpen(false) },
+              h(Salon, {
+                draft,
+                onAuthor: (text) => insertAuthor(text),
+                onRemark: (name, text) => insertQuote(name, text),
+                onClose: () => setSalonOpen(false),
+              }),
+            )
           : null,
         statusLine,
       )

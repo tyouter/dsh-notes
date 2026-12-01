@@ -99,8 +99,9 @@ function findAll(tree, className, found = []) {
 // ---- browser globals --------------------------------------------------------
 
 let factory
+const factories = new Map()
 globalThis.window = {
-  __ModuleLoader__: { load: (definition) => { factory = definition.factory } },
+  __ModuleLoader__: { load: (definition) => { factories.set(definition.id, definition.factory) } },
   addEventListener() {},
   removeEventListener() {},
 }
@@ -127,10 +128,19 @@ try {
   await writeFile(join(fixtures, 'client.mjs'), await readFile(join(packageDir, 'client.js'), 'utf8'), 'utf8')
   await import(pathToFileURL(join(fixtures, 'client.mjs')).href)
 
-  const plugin = factory((name) => {
+  const threeFactory = factories.get('three')
+  let threeNamespace = null
+  const load = (name) => {
     if (name === 'react') return React
+    // The bundle registers three itself; requiring it builds the namespace once.
+    if (name === 'three' && threeFactory !== undefined) {
+      if (threeNamespace === null) threeNamespace = threeFactory(load)
+      return threeNamespace
+    }
     throw new Error(`unexpected require: ${name}`)
-  })
+  }
+  factory = factories.get('@tyouter/dsh-notes')
+  const plugin = factory(load)
   plugin.apply({
     get: () => undefined,
     sessions: null,

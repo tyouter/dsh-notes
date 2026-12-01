@@ -468,8 +468,24 @@
       }
       .dshn-salon-send:disabled { opacity: 0.38; cursor: default; box-shadow: none; }
       .dshn-salon-sheet select { margin: 4px 0 6px; width: 100%; }
+      .dshn-salon-canvas {
+        position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+      }
+      .dshn-salon-figures {
+        position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      }
+      .dshn-salon-figures .dshn-salon-person {
+        position: absolute; left: 0; top: 0; bottom: auto; right: auto;
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        transform-origin: 50% 100%; will-change: transform, opacity;
+      }
+      .dshn-salon-figures .dshn-salon-person .dshn-figure-bubble { position: relative; }
+      .dshn-salon-author {
+        position: absolute; left: 50%; bottom: 108px; transform: translateX(-50%);
+        z-index: 4; pointer-events: none; max-width: min(560px, 70%);
+      }
       .dshn-salon-empty {
-        position: absolute; left: 50%; top: 33%; transform: translateX(-50%); z-index: 2;
+        position: absolute; left: 50%; top: 33%; transform: translateX(-50%); z-index: 5;
         padding: 8px 16px; border-radius: 999px;
         background: rgba(12, 16, 34, 0.6);
         border: 1px solid rgba(190, 205, 255, 0.18);
@@ -613,6 +629,47 @@
      * author said. Both are no-ops when the room is set to not write (`salon.writeNote`), which keeps
      * a session where the author only wants to talk from spilling into the page.
      */
+    /**
+     * Keeps a rendering failure inside the room: without it React unmounts the whole
+     * panel and the author loses the note. The fallback names the error, so a broken
+     * WebGL context is diagnosable instead of silent.
+     */
+    class SalonBoundary extends React.Component {
+      constructor(props) {
+        super(props)
+        this.state = { error: null }
+      }
+
+      static getDerivedStateFromError(error) {
+        return { error }
+      }
+
+      componentDidCatch(error) {
+        try {
+          console.error('[salon]', error)
+        } catch {
+          /* the console may be closed */
+        }
+      }
+
+      render() {
+        if (this.state.error !== null) {
+          const message = String(this.state.error?.message ?? this.state.error).slice(0, 240)
+          return h(
+            'div',
+            { className: 'dshn-salon dshn-salon-failed' },
+            h('div', { className: 'dshn-salon-status' }, `会客厅启动失败：${message}`),
+            h(
+              'button',
+              { type: 'button', className: 'dshn-salon-icon close', onClick: () => this.props.onClose?.() },
+              '×',
+            ),
+          )
+        }
+        return this.props.children
+      }
+    }
+
     function Salon({ draft, onRemark, onAuthor, onClose }) {
       const t0 = dict()
       const lang = detectLanguage() === 'zh' ? 'zh' : 'en'
@@ -636,6 +693,53 @@
       const micRef = useRef({ stream: null, ctx: null, analyser: null, recorder: null, chunks: [], startedAt: 0, lastLoudAt: 0, timer: 0, abort: null, stopped: false, committing: false, pending: '' })
       const listRef = useRef(null)
       const noticeTimer = useRef(0)
+      const stageRef = useRef(null)
+      const canvasRef = useRef(null)
+      const overlayRef = useRef(null)
+      const figureEls = useRef({})
+
+      // The room is a WebGL scene; the words are DOM. This effect owns the stage, the next one keeps
+      // the seats in sync with the room, and the last one lights up whoever is speaking.
+      useEffect(() => {
+        const canvas = canvasRef.current
+        if (canvas === null || typeof salonStage !== 'function') return undefined
+        let stage = null
+        try {
+          stage = salonStage(canvas, overlayRef.current)
+        } catch (error) {
+          // A failed WebGL context must not take the whole panel down with it: say so in
+          // the status line and leave the DOM overlay alone.
+          say(`3D 房间启动失败：${String(error?.message ?? error).slice(0, 120)}`)
+          return undefined
+        }
+        stageRef.current = stage
+        for (const [who, element] of Object.entries(figureEls.current)) stage.mirror(who, element)
+        return () => {
+          stageRef.current = null
+          stage.dispose()
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [])
+
+      useEffect(() => {
+        const stage = stageRef.current
+        if (stage === null) return
+        const roster = [{ id: 'host', name: t0.convenorName, host: true }]
+        for (const id of seated) {
+          const entry = people.find((item) => item.id === id)
+          if (entry !== undefined) roster.push({ id: entry.id, name: salonName(entry, lang), portrait: entry.portrait ?? '' })
+        }
+        stage.sync(roster)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [people, seated, lang])
+
+      useEffect(() => {
+        const stage = stageRef.current
+        if (stage === null) return
+        if (speaking === '') stage.setTalking('', false)
+        else stage.setTalking(speaking, true)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [speaking])
 
       useEffect(() => {
         let cancelled = false
@@ -1054,33 +1158,28 @@
         return null
       }
 
-      const figureOf = ({ key, who, name, hue, host, self, x, z, s, talking, walking, portrait }) => {
+      const figureOf = ({ key, who, name, host, talking }) => {
         const bubble = lastBubble(who)
         const classes = ['dshn-salon-person', 'dshn-figure']
         if (host === true) classes.push('host')
-        if (self === true) classes.push('self')
         if (talking === true) classes.push('talking')
-        if (walking === true) classes.push('leaving')
-        const look = salonLookFor(who, host)
-        const bust =
-          typeof portrait === 'string' && portrait !== ''
-            ? h('div', { className: 'dshn-figure-portrait' }, h('img', { src: imageUrl(portrait), alt: name }))
-            : h('img', { className: 'dshn-figure-model', src: salonFigureFigure(look), alt: name, draggable: false })
         return h(
           'div',
           {
             key,
             className: classes.join(' '),
-            style: { '--x': `${x}px`, '--z': `${z}px`, '--s': s, '--hue': hue ?? 220, '--door-x': '-460px' },
+            ref: (element) => {
+              if (element === null || element === undefined) {
+                delete figureEls.current[who]
+                if (stageRef.current !== null) stageRef.current.mirror(who, null)
+                return
+              }
+              figureEls.current[who] = element
+              if (stageRef.current !== null) stageRef.current.mirror(who, element)
+            },
           },
-          bubble === null ? null : h('div', { className: self === true ? 'dshn-figure-bubble self' : 'dshn-figure-bubble' }, bubble.text),
+          bubble === null ? null : h('div', { className: 'dshn-figure-bubble' }, bubble.text),
           h('div', { className: 'dshn-figure-name' }, name),
-          h(
-            'div',
-            { className: 'dshn-figure-body' },
-            h('div', { className: 'dshn-figure-shadow' }),
-            bust,
-          ),
         )
       }
       const status =
@@ -1135,80 +1234,41 @@
           h(
             'div',
             { className: 'dshn-salon-scene' },
+            h('canvas', { className: 'dshn-salon-canvas', ref: canvasRef }),
             h('div', { className: 'dshn-salon-vignette' }),
-            h('div', { className: 'dshn-salon-backwall' }),
-            h('div', { className: 'dshn-salon-window' }),
-            h('div', { className: 'dshn-salon-curtain' }),
             h(
               'div',
-              { className: 'dshn-salon-motes' },
-              Array.from({ length: 14 }, (_, index) =>
-                h('span', {
-                  key: `mote-${index}`,
-                  style: {
-                    left: `${8 + ((index * 37) % 84)}%`,
-                    '--dur': `${11 + (index % 5) * 3}s`,
-                    '--delay': `${-(index * 1.7).toFixed(1)}s`,
-                    '--sway': `${(index % 2 === 0 ? 1 : -1) * (12 + (index % 7) * 5)}px`,
-                    width: `${2 + (index % 3)}px`,
-                    height: `${2 + (index % 3)}px`,
-                  },
+              { className: 'dshn-salon-figures', ref: overlayRef },
+              figureOf({
+                key: 'host',
+                who: 'host',
+                name: t0.convenorName,
+                host: true,
+                talking: busy === 'host' || speaking === 'host',
+              }),
+              rooms.map((entry) =>
+                figureOf({
+                  key: entry.id,
+                  who: entry.id,
+                  name: salonName(entry, lang),
+                  talking: busy === entry.id || speaking === entry.id,
+                }),
+              ),
+              leavingRooms.map((entry) =>
+                figureOf({
+                  key: `leaving-${entry.id}`,
+                  who: entry.id,
+                  name: salonName(entry, lang),
                 }),
               ),
             ),
-            h('div', { className: 'dshn-salon-frame one' }),
-            h('div', { className: 'dshn-salon-frame two' }),
-            h('div', { className: 'dshn-salon-sconce left' }),
-            h('div', { className: 'dshn-salon-sconce right' }),
-            h('div', { className: 'dshn-salon-door' }),
-            h('div', { className: 'dshn-salon-floor' }),
-            h('div', { className: 'dshn-salon-rug' }),
-            h('div', { className: 'dshn-salon-floorpool' }),
-            h('div', { className: 'dshn-salon-chair left' }),
-            h('div', { className: 'dshn-salon-chair right' }),
-            h('div', { className: 'dshn-salon-cone' }),
-            h('div', { className: 'dshn-salon-lamp' }),
-            h('div', { className: 'dshn-salon-table' }),
-            h('div', { className: 'dshn-salon-prop book' }),
-            h('div', { className: 'dshn-salon-prop cup' }),
-            h('div', { className: 'dshn-salon-prop candle' }),
-            figureOf({
-              key: 'host',
-              who: 'host',
-              name: t0.convenorName,
-              host: true,
-              x: 0,
-              z: -300,
-              s: 0.88,
-              talking: busy === 'host' || speaking === 'host',
-            }),
-            rooms.map((entry, index) => {
-              const seat = salonSeat(index, rooms.length)
-              return figureOf({
-                key: entry.id,
-                who: entry.id,
-                name: salonName(entry, lang),
-                hue: salonHue(entry.id),
-                portrait: entry.portrait,
-                x: seat.x,
-                z: seat.z,
-                s: seat.s,
-                talking: busy === entry.id || speaking === entry.id,
-              })
-            }),
-            leavingRooms.map((entry) =>
-              figureOf({
-                key: `leaving-${entry.id}`,
-                who: entry.id,
-                name: salonName(entry, lang),
-                hue: salonHue(entry.id),
-                x: -460,
-                z: -120,
-                s: 0.9,
-                walking: true,
-              }),
-            ),
-            figureOf({ key: 'self', who: 'author', name: t0.salonYou, self: true, x: 0, z: 120, s: 0.94 }),
+            lastBubble('author') === null
+              ? null
+              : h(
+                  'div',
+                  { className: 'dshn-salon-author' },
+                  h('div', { className: 'dshn-figure-bubble self' }, lastBubble('author').text),
+                ),
             rooms.length === 0
               ? h('div', { className: 'dshn-salon-empty' }, t0.salonEmpty)
               : null,
