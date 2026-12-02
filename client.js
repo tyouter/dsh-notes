@@ -9791,6 +9791,58 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       const gold = new THREE.MeshStandardMaterial({ color: 0xa9884e, roughness: 0.42, metalness: 0.55 })
       const velvet = new THREE.MeshStandardMaterial({ color: 0x8a2c25, roughness: 0.92 })
       const velvetDark = new THREE.MeshStandardMaterial({ color: 0x6d201c, roughness: 0.95 })
+      // Two rose velvet tub chairs, the curved pair in the reference: a half-torus back
+      // over a round seat, on four splayed dark wood legs.
+      const rose = new THREE.MeshStandardMaterial({ color: 0xb96a5e, roughness: 0.86 })
+      const darkWood = new THREE.MeshStandardMaterial({ color: 0x2a1710, roughness: 0.6 })
+      for (const side of [-1, 1]) {
+        const tub = new THREE.Group()
+        const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.32, 0.14, 28), rose)
+        seat.position.y = 0.5
+        seat.castShadow = true
+        tub.add(seat)
+        const back = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.11, 12, 30, Math.PI), rose)
+        back.position.set(0, 0.52, 0)
+        back.rotation.z = Math.PI
+        back.castShadow = true
+        tub.add(back)
+        for (const [lx, lz] of [[-0.22, -0.18], [0.22, -0.18], [-0.22, 0.18], [0.22, 0.18]]) {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.02, 0.5, 8), darkWood)
+          leg.position.set(lx, 0.25, lz)
+          leg.rotation.z = lx * 0.18
+          leg.rotation.x = -lz * 0.18
+          tub.add(leg)
+        }
+        tub.position.set(side * 1.95, 0, -0.25)
+        tub.rotation.y = side * -0.35
+        scene.add(tub)
+      }
+      // Chrome arc floor lamp: a quarter-circle tube from a marble foot to a half-dome shade.
+      const chrome = new THREE.MeshStandardMaterial({ color: 0xd6dde4, metalness: 1, roughness: 0.16 })
+      const arcPoints = []
+      for (let i = 0; i <= 16; i += 1) {
+        const a = (i / 16) * (Math.PI / 2)
+        arcPoints.push(new THREE.Vector3(Math.sin(a) * 1.35, Math.cos(a) * 2.1, 0))
+      }
+      const arc = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arcPoints), 40, 0.028, 8, false),
+        chrome,
+      )
+      arc.position.set(-3.55, 0.04, -0.45)
+      scene.add(arc)
+      const lampFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.06, 24), chrome)
+      lampFoot.position.set(-3.55, 0.03, -0.45)
+      scene.add(lampFoot)
+      const lampShade = new THREE.Mesh(
+        new THREE.SphereGeometry(0.26, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.MeshStandardMaterial({ color: 0xf6efdf, roughness: 0.5, side: THREE.DoubleSide, emissive: 0xffe8be, emissiveIntensity: 0.35 }),
+      )
+      lampShade.rotation.z = Math.PI / 2
+      lampShade.position.set(-2.2, 2.14, -0.45)
+      scene.add(lampShade)
+      const arcLight = new THREE.PointLight(0xffd9a0, 4.5, 5.5, 2)
+      arcLight.position.set(-2.2, 2.0, -0.45)
+      scene.add(arcLight)
       const cream = new THREE.MeshStandardMaterial({ color: 0xf3e7cf, roughness: 0.95, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
 
       // bookcase on the right
