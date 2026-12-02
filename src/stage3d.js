@@ -543,6 +543,12 @@
       envTexture.mapping = THREE.EquirectangularReflectionMapping
       scene.environment = envTexture
 
+      // Cool fill from the window, opposite the chandelier's warm key: without it the
+      // far corner of the room goes flat brown once ACES rolls the highlights off.
+      const windowFill = new THREE.PointLight(0x8fa0ff, 0.5, 9, 2)
+      windowFill.position.set(-3.2, 2.3, -3.7)
+      scene.add(windowFill)
+
       const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 60)
       camera.position.set(0, 1.7, 4.3)
       camera.lookAt(0, 1.34, -1.0)
