@@ -393,3 +393,4 @@ the three agent presets the board assistant needs all come from one install.
 - `client.js` is generated (`node build.mjs`) and not committed; host changes need an app restart,
   client changes a page refresh.
 
+- **The salon, one fixture at a time**: glass round table with real transmission, walnut boiserie with gilt mouldings, two rose tub chairs, a chrome arc floor lamp, crystal drops on the chandelier, a taller bevelled gilt mirror, a raised velvet sofa, ACES filmic tone mapping, a canvas-built environment map, and a cool window fill against the warm key.
