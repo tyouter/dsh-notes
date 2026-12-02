@@ -625,7 +625,18 @@
       rug.receiveShadow = true
       scene.add(rug)
 
-      const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.1, 56), marble)
+      const glass = new THREE.MeshPhysicalMaterial({
+        color: 0xd8e4e0,
+        roughness: 0.06,
+        metalness: 0,
+        transparent: true,
+        opacity: 0.32,
+        transmission: 0.75,
+        thickness: 0.06,
+        clearcoat: 1,
+        clearcoatRoughness: 0.05,
+      })
+      const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.18, 0.06, 56), glass)
       tableTop.position.set(0, 0.82, -1.1)
       tableTop.castShadow = true
       tableTop.receiveShadow = true
