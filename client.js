@@ -9620,6 +9620,10 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false })
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
       renderer.outputEncoding = THREE.sRGBEncoding
+      // Filmic response: the reference room is lit by a handful of warm sources with
+      // deep shadows, and a linear ramp blows the highlights out immediately.
+      renderer.toneMapping = THREE.ACESFilmicToneMapping
+      renderer.toneMappingExposure = 1.12
       renderer.shadowMap.enabled = true
       renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
