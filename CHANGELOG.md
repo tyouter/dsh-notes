@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The host is the real whale girl**: the salon now loads the community VRM model
+  (`tools/fetch-model.mjs` → `<vault>/models/deepseek-chan.vrm`, served by
+  `GET /notes/api/salon/model`) and renders it with three-vrm — real hair, maid dress,
+  blink and mouth while she talks. Without the file the built-in doll is used. The model
+  is CC BY-NC-SA 4.0 by tegnike; attribution in the README.
+- **A real 3D room**: three.js 0.149 + GLTFLoader + three-vrm are bundled once by
+  `tools/bundle-three.mjs` into a factory-local IIFE (no loader registration, so a hot
+  reload cannot duplicate it). Gold-brown boiserie, marble hearth, velvet settee,
+  bookcase, parquet and a Persian rug — a 1920s salon rather than a stage.
+
 - **Dictation is dictation again**: the recorder only turns speech into text and types it at the
   caret. Nothing is decided, nobody is summoned, and the footer strip shows status only.
 - **The salon is its own room**: a separate button on the capture page opens a real room — the host

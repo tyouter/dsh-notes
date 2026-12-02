@@ -22,7 +22,7 @@
       { x: 1.5, y: 0.16, z: -2.05, h: 1.62 },
       { x: 0.0, y: 0.12, z: -2.45, h: 1.58 },
     ]
-    const SALON_HOST_SEAT = { x: -0.95, y: 0, z: -2.6, h: 2.02 }
+    const SALON_HOST_SEAT = { x: -2.05, y: 0, z: -2.1, h: 2.02 }
 
     /** A canvas texture painted by `draw`, already flipped and colour-managed for three. */
     function salonCanvasTexture(size, draw) {
@@ -791,6 +791,60 @@
 
       /** Everyone currently in the room: a real doll, its walk target, and the bubbles' anchor. */
       const people = new Map()
+
+      // The host is the community's VRM model when it is installed, and the built-in
+      // doll when it is not. The file lives outside the note assets (33 MB), so it is
+      // fetched once from the plugin's own read-only route.
+      let hostVrm = null
+      let hostVrmGroup = null
+      const hostBone = new THREE.Vector3()
+      const vrmLoader = new GLTFLoader()
+      vrmLoader.register((parser) => new VRMLoaderPlugin(parser))
+      fetch(`${API}/salon/model`)
+        .then((response) => (response.ok ? response.arrayBuffer() : null))
+        .then((buffer) => {
+          if (buffer === null || disposed) return
+          vrmLoader.parse(
+            buffer,
+            '',
+            (gltf) => {
+              const vrm = gltf.userData?.vrm
+              if (vrm === undefined || disposed) return
+              VRMUtils.rotateVRM0(vrm)
+              // VRM rest pose is a T-pose; drop the arms into a relaxed A-pose so she
+              // stands at the table like a person instead of a mannequin.
+              const pose = {
+                leftUpperArm: -1.12,
+                rightUpperArm: 1.12,
+                leftLowerArm: -0.2,
+                rightLowerArm: 0.2,
+              }
+              for (const [boneName, angle] of Object.entries(pose)) {
+                const node = vrm.humanoid.getNormalizedBoneNode(boneName)
+                if (node !== null && node !== undefined) node.rotation.z = angle
+              }
+              const bounds = new THREE.Box3().setFromObject(vrm.scene)
+              const size = bounds.getSize(new THREE.Vector3())
+              const scale = 1.7 / Math.max(0.1, size.y)
+              vrm.scene.scale.setScalar(scale)
+              vrm.scene.traverse((object) => {
+                object.frustumCulled = false
+                if (object.isMesh === true) object.castShadow = true
+              })
+              hostVrmGroup = new THREE.Group()
+              hostVrmGroup.add(vrm.scene)
+              hostVrmGroup.position.set(SALON_HOST_SEAT.x, SALON_HOST_SEAT.y ?? 0, SALON_HOST_SEAT.z)
+              scene.add(hostVrmGroup)
+              hostVrm = vrm
+              const host = people.get('host')
+              if (host !== undefined) host.doll.root.visible = false
+            },
+            (error) => console.warn('[salon] vrm parse failed', error),
+          )
+        })
+        .catch(() => {
+          /* no model installed: the doll stays */
+        })
       const door = new THREE.Vector3(-2.72, 0, 0.62)
       const toon = salonToonGradient()
       const shadowTex = salonCanvasTexture([128, 128], salonShadowTexture)
@@ -934,6 +988,42 @@
 
         for (const entry of [...people.values()]) {
           const doll = entry.doll
+          if (entry.host === true && hostVrm !== null) {
+            // The VRM brings its own rig: sway the neck and chest, blink, and let the
+            // model's own update() apply the pose before the bubble anchor is read.
+            doll.root.visible = false
+            const phase = time + entry.phase
+            const head = hostVrm.humanoid.getNormalizedBoneNode('head')
+            if (head !== null && head !== undefined) {
+              head.rotation.y = Math.sin(phase * 0.5) * 0.14
+              head.rotation.x = Math.sin(phase * 1.2) * 0.025 + (entry.talking === true ? Math.sin(time * 8) * 0.04 : 0)
+            }
+            const chest = hostVrm.humanoid.getNormalizedBoneNode('chest')
+            if (chest !== null && chest !== undefined) chest.rotation.x = Math.sin(phase * 1.1) * 0.02
+            const expressions = hostVrm.expressionManager
+            if (expressions !== null && expressions !== undefined) {
+              try {
+                expressions.setValue('blink', Math.sin(time * 1.4) > 0.985 ? 1 : 0)
+                if (entry.talking === true) expressions.setValue('aa', (Math.sin(time * 9) * 0.5 + 0.5) * 0.55)
+              } catch {
+                /* a model may not carry these expressions */
+              }
+            }
+            hostVrm.update(dt)
+            const bone = hostVrm.humanoid.getNormalizedBoneNode('head')
+            if (bone !== null && bone !== undefined) {
+              bone.getWorldPosition(hostBone)
+              projected.copy(hostBone)
+              projected.y += 0.24
+              projected.project(camera)
+              const rawX = (projected.x * 0.5 + 0.5) * width
+              const rawY = (-projected.y * 0.5 + 0.5) * height
+              const x = Math.min(Math.max(rawX, 130), Math.max(130, width - 130))
+              const y = Math.min(Math.max(rawY, 64), Math.max(64, height - 64))
+              anchors.set(entry.who, { x, y, scale: 0.95, visible: true })
+            }
+            continue
+          }
           if (entry.mode !== 'idle') {
             const duration = entry.mode === 'leave' ? 3.1 : 4.2
             entry.walk = Math.min(1, entry.walk + dt / duration)
@@ -1024,6 +1114,16 @@
           disposed = true
           window.cancelAnimationFrame(raf)
           if (resizeObserver !== null) resizeObserver.disconnect()
+          if (hostVrm !== null) {
+            if (hostVrmGroup !== null) scene.remove(hostVrmGroup)
+            try {
+              VRMUtils.deepDispose(hostVrm.scene)
+            } catch {
+              /* older models may not expose deepDispose */
+            }
+            hostVrm = null
+            hostVrmGroup = null
+          }
           for (const entry of [...people.values()]) disposePerson(entry)
           scene.traverse((object) => {
             if (object.geometry !== undefined) object.geometry.dispose()

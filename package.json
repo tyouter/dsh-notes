@@ -67,5 +67,10 @@
         "@deepseek-ai/dsh-client-ui-session"
       ]
     }
+  },
+  "devDependencies": {
+    "@pixiv/three-vrm": "^3.6.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.149.0"
   }
 }

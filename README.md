@@ -204,6 +204,30 @@ undoable: the body it replaces is kept as a version first.
 The WebDAV password is stored in plain text in `settings.json`, beside the notes,
 and the password field says so. There is no keychain to borrow here.
 
+## The salon's 3D room and the host model
+
+The salon is a real WebGL room (three.js), not a list. The host — 大肥鱼, the
+DeepSeek whale girl — is loaded from a community VRM model when one is installed:
+
+```powershell
+node tools/fetch-model.mjs
+# → <vault>/models/deepseek-chan.vrm (33 MB)
+```
+
+The file lives in the vault, never in this repository, and is served read-only by
+`GET /notes/api/salon/model`. Without it the salon draws its built-in chibi doll
+instead, so the feature degrades quietly.
+
+The default model is **DeepSeek-chan** by
+[tegnike/deepseek-chan-vrm](https://github.com/tegnike/deepseek-chan-vrm),
+licensed **CC BY-NC-SA 4.0** — attribution required, no commercial use. That
+license applies to the model file only; the code here keeps its own license.
+
+`tools/bundle-three.mjs` builds `src/vendor/three.bundle.js` (three 0.149 +
+GLTFLoader + `@pixiv/three-vrm` + SkeletonUtils) as one IIFE. It is regenerated
+only when those dependencies change; the bundle is committed so a checkout builds
+with `npm run build` alone.
+
 ## Three AI surfaces, three different mechanisms
 
 The distinction matters, and getting it wrong is what made an earlier version

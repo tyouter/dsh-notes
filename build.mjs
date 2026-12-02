@@ -36,21 +36,16 @@ async function readPackageName() {
 
 const PACKAGE = await readPackageName()
 
-const vendorSource = await readFile(join(here, 'src', 'vendor', 'three.min.js'), 'utf8')
+const vendorSource = await readFile(join(here, 'src', 'vendor', 'three.bundle.js'), 'utf8')
 
-// three ships as UMD. Given `module` and `exports`, it fills `exports` directly,
-// so the module's value is the THREE namespace. It is emitted INSIDE the panel
-// factory (after the factory prologue) for two reasons: a hot reload re-executes
-// the factory, and a second `load({id:'three'})` would throw as a duplicate; and
-// the loader expects the bundle file to register modules, not to run top-level
-// code of its own.
-const vendor = `    /** Vendored three.js (r149, UMD), from src/vendor/three.min.js. */
-    const THREE = (function () {
-      var module = { exports: {} };
-      var exports = module.exports;
+// The vendor bundle is an IIFE from tools/bundle-three.mjs (three 0.149 +
+// GLTFLoader + three-vrm + SkeletonUtils). It is emitted INSIDE the panel factory
+// for two reasons: a hot reload re-executes the factory, and a loader-level
+// `three` registration would throw as a duplicate; and the loader expects the
+// bundle file to register modules, not to run top-level code of its own.
+const vendor = `    /** Vendored three.js + GLTFLoader + three-vrm, from src/vendor/three.bundle.js. */
 ${vendorSource}
-      return module.exports
-    })()
+    const { THREE, GLTFLoader, SkeletonUtils, VRMLoaderPlugin, VRMUtils } = __DSH_THREE
 `
 
 const header = `/**
