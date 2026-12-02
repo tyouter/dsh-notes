@@ -25,9 +25,10 @@ const entry = `
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm'
 
-export { THREE, GLTFLoader, SkeletonUtils, VRMLoaderPlugin, VRMUtils }
+export { THREE, GLTFLoader, SkeletonUtils, OrbitControls, VRMLoaderPlugin, VRMUtils }
 `
 
 const result = await build({

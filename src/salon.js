@@ -468,7 +468,7 @@
       }
       .dshn-salon-send:disabled { opacity: 0.38; cursor: default; box-shadow: none; }
       .dshn-salon-sheet select { margin: 4px 0 6px; width: 100%; }
-      .dshn-salon-canvas {
+      .dshn-salon-canvas { cursor: grab; touch-action: none; user-select: none;
         position: absolute; inset: 0; width: 100%; height: 100%; display: block;
       }
       .dshn-salon-figures {
@@ -1194,7 +1194,7 @@
                 ? t0.salonListening
                 : heard !== ''
                   ? `${t0.salonHeard}${heard}`
-                  : t0.salonHint
+                  : ` `
 
       return h(
         'div',

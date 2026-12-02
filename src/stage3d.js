@@ -498,6 +498,23 @@
       camera.position.set(0, 1.7, 4.3)
       camera.lookAt(0, 1.34, -1.0)
 
+      // The room is a real space, so it can be looked around: drag to orbit,
+      // wheel to zoom, two fingers (or shift-drag) to pan. The target is kept
+      // inside the room, otherwise panning could put the camera under the floor.
+      const controls = new OrbitControls(camera, canvas)
+      controls.target.set(0, 1.3, -0.9)
+      controls.enableDamping = true
+      controls.dampingFactor = 0.075
+      controls.screenSpacePanning = true
+      controls.rotateSpeed = 0.7
+      controls.zoomSpeed = 0.9
+      controls.panSpeed = 0.7
+      controls.minDistance = 1.6
+      controls.maxDistance = 6.2
+      controls.minPolarAngle = 0.58
+      controls.maxPolarAngle = Math.PI * 0.53
+      controls.update()
+
       const clock = new THREE.Clock()
       const textureLoader = new THREE.TextureLoader()
       const anchors = new Map()
@@ -532,14 +549,17 @@
       wainscot.receiveShadow = true
       scene.add(wainscot)
 
-      const sideMaterial = new THREE.MeshStandardMaterial({ color: 0x4a3528, roughness: 0.95 })
+      const sideMaterial = new THREE.MeshStandardMaterial({ color: 0x4a3528, roughness: 0.95, side: THREE.DoubleSide })
       for (const side of [-1, 1]) {
         const mesh = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.2), sideMaterial)
         mesh.rotation.y = side * Math.PI / 2
         mesh.position.set(side * 8, 3.1, -0.6)
         scene.add(mesh)
       }
-      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({ color: 0x2b2226, roughness: 1 }))
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(16, 6.2), new THREE.MeshStandardMaterial({ color: 0x3a2c22, roughness: 0.95, side: THREE.DoubleSide }))
+      front.position.set(0, 3.1, 7.4)
+      scene.add(front)
+      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({ color: 0x2b2226, roughness: 1, side: THREE.DoubleSide }))
       ceiling.rotation.x = Math.PI / 2
       ceiling.position.set(0, 6.1, -1)
       scene.add(ceiling)
@@ -1089,6 +1109,10 @@
           element.style.transform = `translate(-50%, -100%) translate(${anchor.x.toFixed(1)}px, ${anchor.y.toFixed(1)}px) scale(${anchor.scale.toFixed(3)})`
           element.style.opacity = anchor.visible ? '1' : '0'
         }
+        controls.target.x = Math.max(-2.4, Math.min(2.4, controls.target.x))
+        controls.target.y = Math.max(0.7, Math.min(2.5, controls.target.y))
+        controls.target.z = Math.max(-3.8, Math.min(1.2, controls.target.z))
+        controls.update()
         renderer.render(scene, camera)
       }
 
@@ -1114,6 +1138,7 @@
           disposed = true
           window.cancelAnimationFrame(raf)
           if (resizeObserver !== null) resizeObserver.disconnect()
+          controls.dispose()
           if (hostVrm !== null) {
             if (hostVrmGroup !== null) scene.remove(hostVrmGroup)
             try {

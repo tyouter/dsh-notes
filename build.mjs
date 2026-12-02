@@ -45,7 +45,7 @@ const vendorSource = await readFile(join(here, 'src', 'vendor', 'three.bundle.js
 // bundle file to register modules, not to run top-level code of its own.
 const vendor = `    /** Vendored three.js + GLTFLoader + three-vrm, from src/vendor/three.bundle.js. */
 ${vendorSource}
-    const { THREE, GLTFLoader, SkeletonUtils, VRMLoaderPlugin, VRMUtils } = __DSH_THREE
+    const { THREE, GLTFLoader, SkeletonUtils, OrbitControls, VRMLoaderPlugin, VRMUtils } = __DSH_THREE
 `
 
 const header = `/**
