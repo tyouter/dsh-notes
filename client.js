@@ -9135,7 +9135,7 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       { x: 1.5, y: 0.16, z: -2.05, h: 1.62 },
       { x: 0.0, y: 0.12, z: -2.45, h: 1.58 },
     ]
-    const SALON_HOST_SEAT = { x: -2.05, y: 0, z: -2.1, h: 2.02 }
+    const SALON_HOST_SEAT = { x: -1.9, y: 0, z: -1.85, h: 2.02 }
 
     /** A canvas texture painted by `draw`, already flipped and colour-managed for three. */
     function salonCanvasTexture(size, draw) {
@@ -9938,7 +9938,7 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
               }
               const bounds = new THREE.Box3().setFromObject(vrm.scene)
               const size = bounds.getSize(new THREE.Vector3())
-              const scale = 1.7 / Math.max(0.1, size.y)
+              const scale = 1.98 / Math.max(0.1, size.y)
               vrm.scene.scale.setScalar(scale)
               vrm.scene.traverse((object) => {
                 object.frustumCulled = false
