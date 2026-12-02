@@ -9133,11 +9133,11 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
      * from the render loop.
      */
     const SALON_SEATS = [
-      { x: -1.5, y: 0.16, z: -2.05, h: 1.62 },
-      { x: 1.5, y: 0.16, z: -2.05, h: 1.62 },
+      { x: -1.35, y: 0.16, z: -2.4, h: 1.62 },
+      { x: 1.35, y: 0.16, z: -2.4, h: 1.62 },
       { x: 0.0, y: 0.12, z: -2.45, h: 1.58 },
     ]
-    const SALON_HOST_SEAT = { x: -1.9, y: 0, z: -1.85, h: 2.02 }
+    const SALON_HOST_SEAT = { x: -2.85, y: 0, z: -1.5, h: 2.02 }
 
     /** A canvas texture painted by `draw`, already flipped and colour-managed for three. */
     function salonCanvasTexture(size, draw) {
@@ -9210,22 +9210,40 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
     }
 
     function salonRugTexture(ctx, w, h) {
-      ctx.fillStyle = '#4c1c28'
+      // A kilim: wide madder-red field, cream and indigo bands, and the stepped
+      // diamonds a 1920s collector would actually have on the floor.
+      ctx.fillStyle = '#7a2b25'
       ctx.fillRect(0, 0, w, h)
-      ctx.strokeStyle = '#c9a227'
-      ctx.lineWidth = 6
-      ctx.strokeRect(14, 14, w - 28, h - 28)
-      ctx.lineWidth = 2
-      ctx.strokeRect(30, 30, w - 60, h - 60)
-      ctx.strokeStyle = 'rgba(201, 162, 39, 0.5)'
-      for (let i = 0; i < 8; i += 1) {
-        ctx.beginPath()
-        ctx.arc(w / 2, h / 2, 26 + i * 14, 0, Math.PI * 2)
-        ctx.stroke()
+      const bands = ['#e6d6b8', '#2b3a5a', '#b6543c']
+      for (let i = 0; i < 7; i += 1) {
+        ctx.fillStyle = bands[i % bands.length]
+        ctx.globalAlpha = 0.55
+        ctx.fillRect(0, 26 + i * 44, w, 12)
       }
-      for (let i = 0; i < 60; i += 1) {
-        ctx.fillStyle = `rgba(255, 210, 150, ${Math.random() * 0.05})`
-        ctx.fillRect(Math.random() * w, Math.random() * h, 6, 6)
+      ctx.globalAlpha = 1
+      ctx.strokeStyle = '#e6d6b8'
+      ctx.lineWidth = 8
+      ctx.strokeRect(12, 12, w - 24, h - 24)
+      ctx.strokeStyle = '#2b3a5a'
+      ctx.lineWidth = 3
+      ctx.strokeRect(28, 28, w - 56, h - 56)
+      for (let row = 0; row < 3; row += 1) {
+        for (let col = 0; col < 6; col += 1) {
+          const cx = w * 0.5 + (col - 2.5) * (w / 7)
+          const cy = 60 + row * (h / 4)
+          ctx.fillStyle = (row + col) % 2 === 0 ? '#e6d6b8' : '#b6543c'
+          ctx.beginPath()
+          ctx.moveTo(cx, cy - 16)
+          ctx.lineTo(cx + 18, cy)
+          ctx.lineTo(cx, cy + 16)
+          ctx.lineTo(cx - 18, cy)
+          ctx.closePath()
+          ctx.fill()
+        }
+      }
+      for (let i = 0; i < 400; i += 1) {
+        ctx.fillStyle = `rgba(30, 18, 12, ${Math.random() * 0.06})`
+        ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3)
       }
     }
 
@@ -9639,7 +9657,7 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       let disposed = false
       let raf = 0
 
-      const wall = new THREE.MeshStandardMaterial({ map: salonCanvasTexture([512, 512], salonPlaster), color: 0xe8d2ab, roughness: 0.92, metalness: 0 })
+      const wall = new THREE.MeshStandardMaterial({ map: salonCanvasTexture([512, 512], salonPlaster), color: 0x6a4526, roughness: 0.92, metalness: 0 })
       const wood = new THREE.MeshStandardMaterial({ map: salonCanvasTexture([512, 256], salonWood), roughness: 0.75, metalness: 0.05 })
       const marble = new THREE.MeshStandardMaterial({ map: salonCanvasTexture([256, 256], salonMarbleTexture), roughness: 0.35, metalness: 0.08 })
       const brass = new THREE.MeshStandardMaterial({ color: 0xb98b45, roughness: 0.35, metalness: 0.75 })
@@ -9742,8 +9760,8 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       // A 1920s literary salon: gilded boiserie, a bookcase, a marble hearth with its mirror,
       // velvet seating and one warm lamp. The gold-brown wall follows the Midnight in Paris sets.
       const gold = new THREE.MeshStandardMaterial({ color: 0xa9884e, roughness: 0.42, metalness: 0.55 })
-      const velvet = new THREE.MeshStandardMaterial({ color: 0x4e222c, roughness: 0.92 })
-      const velvetDark = new THREE.MeshStandardMaterial({ color: 0x4a1f28, roughness: 0.95 })
+      const velvet = new THREE.MeshStandardMaterial({ color: 0x8a2c25, roughness: 0.92 })
+      const velvetDark = new THREE.MeshStandardMaterial({ color: 0x6d201c, roughness: 0.95 })
       const cream = new THREE.MeshStandardMaterial({ color: 0xf3e7cf, roughness: 0.95, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
 
       // bookcase on the right
@@ -9935,6 +9953,44 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       const hostBone = new THREE.Vector3()
       const vrmLoader = new GLTFLoader()
       vrmLoader.register((parser) => new VRMLoaderPlugin(parser))
+      // Guests borrow a face from whatever else is in `<vault>/models/`: the same
+      // downloader a maintainer already runs, no separate pack. Each guest keeps its
+      // own VRM instance (bones cannot be shared), the buffer is cached per file.
+      let guestFiles = []
+      const vrmBuffers = new Map()
+      fetch(`${API}/salon/models`)
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => {
+          if (data === null || disposed) return
+          guestFiles = (data.models ?? [])
+            .map((model) => String(model.name))
+            .filter((name) => name !== 'deepseek-chan.vrm')
+        })
+        .catch(() => {
+          /* no list: guests stay dolls */
+        })
+      const poseArms = (vrm) => {
+        const pose = {
+          leftUpperArm: -1.12,
+          rightUpperArm: 1.12,
+          leftLowerArm: -0.2,
+          rightLowerArm: 0.2,
+        }
+        for (const [boneName, angle] of Object.entries(pose)) {
+          const node = vrm.humanoid.getNormalizedBoneNode(boneName)
+          if (node !== null && node !== undefined) node.rotation.z = angle
+        }
+      }
+      const fitVrm = (vrm, height = 1.98) => {
+        const bounds = new THREE.Box3().setFromObject(vrm.scene)
+        const size = bounds.getSize(new THREE.Vector3())
+        const scale = height / Math.max(0.1, size.y)
+        vrm.scene.scale.setScalar(scale)
+        vrm.scene.traverse((object) => {
+          object.frustumCulled = false
+          if (object.isMesh === true) object.castShadow = true
+        })
+      }
       fetch(`${API}/salon/model`)
         .then((response) => (response.ok ? response.arrayBuffer() : null))
         .then((buffer) => {
@@ -9958,14 +10014,7 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
                 const node = vrm.humanoid.getNormalizedBoneNode(boneName)
                 if (node !== null && node !== undefined) node.rotation.z = angle
               }
-              const bounds = new THREE.Box3().setFromObject(vrm.scene)
-              const size = bounds.getSize(new THREE.Vector3())
-              const scale = 1.98 / Math.max(0.1, size.y)
-              vrm.scene.scale.setScalar(scale)
-              vrm.scene.traverse((object) => {
-                object.frustumCulled = false
-                if (object.isMesh === true) object.castShadow = true
-              })
+              fitVrm(vrm)
               hostVrmGroup = new THREE.Group()
               hostVrmGroup.add(vrm.scene)
               hostVrmGroup.position.set(SALON_HOST_SEAT.x, SALON_HOST_SEAT.y ?? 0, SALON_HOST_SEAT.z)
@@ -10004,6 +10053,16 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
 
       function disposePerson(entry) {
         scene.remove(entry.doll.root)
+        if (entry.vrm !== undefined && entry.vrm !== null) {
+          try {
+            VRMUtils.deepDispose(entry.vrm.scene)
+          } catch {
+            /* already gone */
+          }
+          if (entry.vrmGroup !== undefined) scene.remove(entry.vrmGroup)
+          entry.vrm = null
+          entry.vrmGroup = undefined
+        }
         if (entry.faceDisc !== undefined) {
           if (entry.faceDisc.material.map !== null) entry.faceDisc.material.map.dispose()
           entry.faceDisc.material.dispose()
@@ -10023,6 +10082,9 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         if (entry === undefined) {
           const doll = salonDoll(look, toon)
           doll.root.position.set(seat.x, seat.y ?? 0, seat.z)
+          // The VRM draws the host as soon as it loads; never flash the doll first.
+          // No procedural dolls: an ugly model is worse than an empty chair.
+          doll.root.visible = false
           // A doll floating over the parquet reads as a sticker; the soft disc under
           // its feet is what puts it in the room.
           const shadow = new THREE.Mesh(
@@ -10085,6 +10147,41 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         walkPath(entry, entry.doll.root.position, door, 'leave')
       }
 
+      /** Give a guest one of the other models in the folder, if any are there. */
+      function dressGuest(who, entry, seat) {
+        if (guestFiles.length === 0) return
+        const file = guestFiles[salonHue(who) % guestFiles.length]
+        entry.doll.root.visible = false
+        entry.mode = 'idle'
+        const load = async () => {
+          let buffer = vrmBuffers.get(file)
+          if (buffer === undefined) {
+            const response = await fetch(`${API}/salon/model?name=${encodeURIComponent(file)}`)
+            if (response.ok === false) throw new Error(`model ${file}`)
+            buffer = await response.arrayBuffer()
+            vrmBuffers.set(file, buffer)
+          }
+          const gltf = await new Promise((resolve, reject) => vrmLoader.parse(buffer.slice(0), '', resolve, reject))
+          if (disposed || people.get(who) !== entry) return
+          const vrm = gltf.userData?.vrm
+          if (vrm === undefined) return
+          VRMUtils.rotateVRM0(vrm)
+          poseArms(vrm)
+          fitVrm(vrm)
+          const group = new THREE.Group()
+          group.add(vrm.scene)
+          group.position.set(seat.x, seat.y ?? 0, seat.z)
+          // Guests face the table (which is behind them relative to the door), so turn
+          // the model to look toward -z, and the host already faces that way.
+          group.rotation.y = file === 'deepseek-chan.vrm' ? 0 : Math.PI
+          scene.add(group)
+          entry.vrm = vrm
+          entry.vrmGroup = group
+          entry.doll.root.visible = false
+        }
+        load().catch((error) => console.warn('[salon] guest vrm failed', file, error))
+      }
+
       /** Re-seat the room. `roster` is [{ id, name, portrait, host }], host included. */
       function sync(roster) {
         const seen = new Set()
@@ -10096,6 +10193,12 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
               ? SALON_HOST_SEAT
               : SALON_SEATS[Math.min(guestIndex++, SALON_SEATS.length - 1)]
           place(person.id, person.name, seat, salonLookFor(person.id, person.host === true), person.portrait ?? '', person.host === true)
+          if (person.host !== true) {
+            const entry = people.get(person.id)
+            if (entry !== undefined && entry.vrm === undefined && guestFiles.length > 0) {
+              dressGuest(person.id, entry, seat)
+            }
+          }
         }
         for (const who of [...people.keys()]) if (!seen.has(who)) remove(who)
       }
@@ -10156,6 +10259,33 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
               const x = Math.min(Math.max(rawX, 130), Math.max(130, width - 130))
               const y = Math.min(Math.max(rawY, 64), Math.max(64, height - 64))
               anchors.set(entry.who, { x, y, scale: 0.95, visible: true })
+            }
+            continue
+          }
+          if (entry.vrm !== undefined && entry.vrm !== null) {
+            const guestVrm = entry.vrm
+            const phase = time + entry.phase
+            const chest = guestVrm.humanoid.getNormalizedBoneNode('chest')
+            if (chest !== null && chest !== undefined) chest.rotation.x = Math.sin(phase * 1.1) * 0.02
+            const expressions = guestVrm.expressionManager
+            if (expressions !== null && expressions !== undefined) {
+              try {
+                expressions.setValue('blink', Math.sin(time * 1.4 + entry.phase) > 0.985 ? 1 : 0)
+                if (entry.talking === true) expressions.setValue('aa', (Math.sin(time * 9) * 0.5 + 0.5) * 0.55)
+              } catch {
+                /* the model may not carry these expressions */
+              }
+            }
+            guestVrm.update(dt)
+            const bone = guestVrm.humanoid.getNormalizedBoneNode('head')
+            if (bone !== null && bone !== undefined) {
+              bone.getWorldPosition(hostBone)
+              projected.copy(hostBone)
+              projected.y += 0.24
+              projected.project(camera)
+              const rawX = (projected.x * 0.5 + 0.5) * width
+              const rawY = (-projected.y * 0.5 + 0.5) * height
+              anchors.set(entry.who, { x: rawX, y: rawY, scale: 0.95, visible: true })
             }
             continue
           }
@@ -10221,7 +10351,13 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         for (const [who, anchor] of anchors) {
           const element = mirrors.get(who)
           if (element === undefined || element === null) continue
-          element.style.transform = `translate(-50%, -100%) translate(${anchor.x.toFixed(1)}px, ${anchor.y.toFixed(1)}px) scale(${anchor.scale.toFixed(3)})`
+          // The bubble is anchored to the head, but its own width must stay inside the
+          // frame, otherwise a long line hangs off the left edge of the room.
+          const half = Math.max(170, element.offsetWidth / 2)
+          const x = Math.min(Math.max(anchor.x, half + 10), Math.max(half + 10, width - half - 10))
+          const lift = Math.max(24, element.offsetHeight + 6)
+          const y = Math.min(Math.max(anchor.y, lift), Math.max(lift, height - 16))
+          element.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${anchor.scale.toFixed(3)})`
           element.style.opacity = anchor.visible ? '1' : '0'
         }
         controls.target.x = Math.max(-2.4, Math.min(2.4, controls.target.x))
