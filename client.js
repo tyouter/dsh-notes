@@ -9734,11 +9734,22 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         bar.position.set(x, y, -4.5)
         scene.add(bar)
       }
-      const mirrorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.94, 0.09), brass)
-      mirrorFrame.position.set(2.2, 2.38, -4.52)
+      const mirrorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.72, 2.34, 0.12), brass)
+      mirrorFrame.position.set(2.2, 2.5, -4.52)
       scene.add(mirrorFrame)
-      const mirrorGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 1.76), new THREE.MeshStandardMaterial({ color: 0x8f99ad, roughness: 0.16, metalness: 0.55 }))
-      mirrorGlass.position.set(2.2, 2.38, -4.46)
+      // Bevel: a second, slightly smaller gilt rail so the mirror reads as a cut edge
+      // rather than a flat plate.
+      const mirrorBevel = new THREE.Mesh(
+        new THREE.BoxGeometry(1.58, 2.2, 0.04),
+        new THREE.MeshStandardMaterial({ color: 0xcaa14a, metalness: 0.85, roughness: 0.32 }),
+      )
+      mirrorBevel.position.set(2.2, 2.5, -4.58)
+      scene.add(mirrorBevel)
+      const mirrorGlass = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.44, 2.06),
+        new THREE.MeshStandardMaterial({ color: 0x9aa4b8, roughness: 0.05, metalness: 0.9 }),
+      )
+      mirrorGlass.position.set(2.2, 2.5, -4.44)
       scene.add(mirrorGlass)
       const consoleTop = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.06, 0.52), marble)
       consoleTop.position.set(2.2, 1.04, -4.18)
@@ -9896,8 +9907,8 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       const setteeBase = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.34, 0.72), velvet)
       setteeBase.position.y = 0.42
       settee.add(setteeBase)
-      const setteeBack = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.66, 0.16), velvet)
-      setteeBack.position.set(0, 0.72, -0.28)
+      const setteeBack = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.86, 0.16), velvet)
+      setteeBack.position.set(0, 0.82, -0.28)
       settee.add(setteeBack)
       for (const side of [-1, 1]) {
         const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.7, 12), velvetDark)
