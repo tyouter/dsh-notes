@@ -9980,6 +9980,20 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
         const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }))
         bulb.position.set(Math.cos(angle) * 0.42, 0.06, Math.sin(angle) * 0.42)
         chandelier.add(bulb)
+        // Crystal drops under each candle: a facet and a pendant, the thing that reads
+        // as "crystal chandelier" at a glance even from across the room.
+        const facet = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.035, 0),
+          new THREE.MeshStandardMaterial({ color: 0xe8f2ff, metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.75 }),
+        )
+        facet.position.set(Math.cos(angle) * 0.36, -0.09, Math.sin(angle) * 0.36)
+        chandelier.add(facet)
+        const drop = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.022, 0),
+          new THREE.MeshStandardMaterial({ color: 0xdfeaff, metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.7 }),
+        )
+        drop.position.set(Math.cos(angle) * 0.3, -0.22, Math.sin(angle) * 0.3)
+        chandelier.add(drop)
       }
       const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.5, 8), brass)
       stem.position.y = 0.75
