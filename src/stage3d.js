@@ -514,7 +514,7 @@
 
       const scene = new THREE.Scene()
       scene.background = new THREE.Color(0x1b1412)
-      scene.fog = new THREE.FogExp2(0x2a1e18, 0.032)
+      scene.fog = new THREE.FogExp2(0x2a1e18, 0.024)
 
       // A hand-made equirectangular environment: brass, chrome and the glass top need
       // something to reflect, and the vendor bundle has no RoomEnvironment. Three warm
