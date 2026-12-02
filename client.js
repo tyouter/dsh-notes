@@ -5286,119 +5286,253 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       return texture
     }
 
-    function salonDoll(look, gradient) {
-      const skin = look.skin
-      const skinShade = look.skin2 ?? skin
-      const cloth = look.cloth
-      const hair = look.hair
-      const accent = look.accent
-      const root = new THREE.Group()
+    /** The anime face, painted once per look: transparent canvas laid over the head. */
+    function salonFaceTexture(look) {
+      return salonCanvasTexture([512, 512], (ctx, w, h) => {
+        const cx = w / 2
+        const eyeY = h * 0.5
+        const eyeX = w * 0.17
+        for (const side of [-1, 1]) {
+          const x = cx + side * eyeX
+          ctx.fillStyle = 'rgba(255,253,251,0.99)'
+          ctx.beginPath()
+          ctx.ellipse(x, eyeY, 58, 66, 0, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.strokeStyle = 'rgba(40,40,68,0.9)'
+          ctx.lineWidth = 7
+          ctx.stroke()
+          const grad = ctx.createRadialGradient(x, eyeY + 16, 4, x, eyeY + 12, 54)
+          grad.addColorStop(0, '#9fd0ff')
+          grad.addColorStop(0.45, look.eye)
+          grad.addColorStop(1, '#16306a')
+          ctx.fillStyle = grad
+          ctx.beginPath()
+          ctx.ellipse(x, eyeY + 10, 46, 54, 0, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillStyle = 'rgba(10,20,44,0.9)'
+          ctx.beginPath()
+          ctx.ellipse(x, eyeY + 16, 21, 26, 0, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillStyle = 'rgba(255,255,255,0.97)'
+          ctx.beginPath()
+          ctx.ellipse(x - 14, eyeY - 18, 14, 16, -0.4, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.beginPath()
+          ctx.ellipse(x + 16, eyeY + 30, 7, 8, 0, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.strokeStyle = 'rgba(60,54,88,0.7)'
+          ctx.lineWidth = 8
+          ctx.lineCap = 'round'
+          ctx.beginPath()
+          ctx.moveTo(x - 34, eyeY - 80)
+          ctx.quadraticCurveTo(x, eyeY - 94, x + 34, eyeY - 78)
+          ctx.stroke()
+        }
+        for (const side of [-1, 1]) {
+          const g = ctx.createRadialGradient(cx + side * 118, h * 0.68, 4, cx + side * 118, h * 0.68, 44)
+          g.addColorStop(0, 'rgba(255,140,158,0.5)')
+          g.addColorStop(1, 'rgba(255,140,158,0)')
+          ctx.fillStyle = g
+          ctx.fillRect(cx + side * 118 - 48, h * 0.68 - 48, 96, 96)
+        }
+        ctx.strokeStyle = 'rgba(158,62,78,0.85)'
+        ctx.lineWidth = 7
+        ctx.lineCap = 'round'
+        ctx.beginPath()
+        ctx.moveTo(cx - 22, h * 0.74)
+        ctx.quadraticCurveTo(cx, h * 0.79, cx + 22, h * 0.74)
+        ctx.stroke()
+      })
+    }
 
-      const mat = (color) => new THREE.MeshToonMaterial({ color, gradientMap: gradient })
-      const ink = new THREE.MeshBasicMaterial({ color: 0x241a2e, side: THREE.BackSide })
-      const add = (parent, geometry, color, x, y, z, scale) => {
-        const mesh = new THREE.Mesh(geometry, mat(color))
-        mesh.position.set(x, y, z)
-        if (scale !== undefined) mesh.scale.set(scale[0], scale[1], scale[2])
-        mesh.castShadow = true
+    function salonTube(points, radius, material, segments = 28) {
+      const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(p[0], p[1], p[2])))
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, segments, radius, 8, false), material)
+      mesh.castShadow = true
+      return mesh
+    }
+
+    /** The chibi doll: painted face, swept hair, maid dress, whale tail. */
+    function salonDoll(look, gradient) {
+      const skinMat = new THREE.MeshStandardMaterial({ color: look.skin, roughness: 0.72 })
+      const skinShade = new THREE.MeshStandardMaterial({ color: look.skin2, roughness: 0.8 })
+      const hairMat = new THREE.MeshStandardMaterial({ color: look.hair, roughness: 0.55, metalness: 0.05 })
+      const hairLight = new THREE.MeshStandardMaterial({ color: look.hair2, roughness: 0.5 })
+      const clothMat = new THREE.MeshStandardMaterial({ color: look.cloth, roughness: 0.85 })
+      const accentMat = new THREE.MeshStandardMaterial({ color: look.accent, roughness: 0.6 })
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xfdf8f0, roughness: 0.75 })
+      const toon = (material) => {
+        material.gradientMap = gradient
+        material.flatShading = false
+        return material
+      }
+      const root = new THREE.Group()
+      const add = (parent, mesh) => {
+        const shell = new THREE.Mesh(mesh.geometry, mesh.material)
+        shell.position.copy(mesh.position)
+        shell.quaternion.copy(mesh.quaternion)
+        shell.scale.copy(mesh.scale)
+        shell.scale.multiplyScalar(1.055)
+        shell.material = new THREE.MeshBasicMaterial({ color: 0x241d33, side: THREE.BackSide })
+        parent.add(shell)
         parent.add(mesh)
-        const outline = new THREE.Mesh(geometry, ink)
-        outline.position.copy(mesh.position)
-        outline.scale.copy(mesh.scale).multiplyScalar(1.05)
-        parent.add(outline)
         return mesh
       }
 
-      // Legs: a group per leg so the walk swings from the hip.
+      // legs and shoes
       const legs = []
       for (const side of [-1, 1]) {
-        const hip = new THREE.Group()
-        hip.position.set(side * 0.105, 0.34, 0)
-        add(hip, new THREE.CapsuleGeometry(0.072, 0.15, 3, 8), skinShade, 0, -0.15, 0)
-        add(hip, new THREE.SphereGeometry(0.082, 10, 8), 0x33222a, 0, -0.31, 0.035, [1, 0.62, 1.45])
-        root.add(hip)
-        legs.push(hip)
+        const pivot = new THREE.Group()
+        pivot.position.set(side * 0.11, 0.38, 0)
+        const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.17, 6, 10), toon(skinMat))
+        leg.position.y = -0.12
+        leg.castShadow = true
+        add(pivot, leg)
+        const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 10), toon(new THREE.MeshStandardMaterial({ color: 0x30222c, roughness: 0.5 })))
+        shoe.scale.set(1, 0.6, 1.5)
+        shoe.position.set(0, -0.29, 0.03)
+        add(pivot, shoe)
+        root.add(pivot)
+        legs.push(pivot)
       }
 
-      // Skirt + torso.
-      add(root, new THREE.CylinderGeometry(0.2, 0.34, 0.3, 16), cloth, 0, 0.52, 0)
-      add(root, new THREE.CapsuleGeometry(0.165, 0.18, 4, 12), cloth, 0, 0.74, 0)
-      add(root, new THREE.SphereGeometry(0.1, 10, 8), accent, 0, 0.63, -0.13, [1.5, 0.55, 0.7])
-
-      // Arms, also groups.
+      // dress: skirt shell + white apron + puffed sleeves
+      const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.37, 0.34, 22, 1, true), toon(clothMat))
+      skirt.position.y = 0.57
+      skirt.castShadow = true
+      add(root, skirt)
+      const apron = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.3), new THREE.MeshStandardMaterial({ color: 0xfdfaf3, roughness: 0.8, side: THREE.DoubleSide }))
+      apron.position.set(0, 0.55, 0.255)
+      root.add(apron)
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.175, 0.16, 8, 16), toon(clothMat))
+      torso.position.y = 0.82
+      torso.castShadow = true
+      add(root, torso)
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.022, 8, 20), whiteMat)
+      collar.rotation.x = Math.PI / 2
+      collar.position.y = 0.94
+      root.add(collar)
+      const button = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), accentMat)
+      button.position.set(0, 0.86, 0.175)
+      root.add(button)
       const arms = []
       for (const side of [-1, 1]) {
         const shoulder = new THREE.Group()
         shoulder.position.set(side * 0.23, 0.9, 0)
-        shoulder.rotation.z = side * -0.18
-        add(shoulder, new THREE.CapsuleGeometry(0.062, 0.2, 3, 8), skin, 0, -0.13, 0)
-        shoulder.rotation.x = 0.08
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 12), toon(clothMat))
+        puff.position.y = -0.04
+        add(shoulder, puff)
+        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.16, 6, 10), toon(skinMat))
+        arm.position.set(0, -0.17, 0)
+        add(shoulder, arm)
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), toon(skinMat))
+        hand.position.set(0, -0.28, 0)
+        add(shoulder, hand)
         root.add(shoulder)
         arms.push(shoulder)
       }
 
-      // Head group: the face lives here so it can nod.
+      // head, face decal, hair
       const head = new THREE.Group()
-      head.position.set(0, 1.2, 0)
+      head.position.y = 1.2
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.33, 32, 24), toon(skinMat))
+      skull.scale.set(1.03, 1, 0.98)
+      skull.castShadow = true
+      add(head, skull)
+      const faceMat = new THREE.MeshBasicMaterial({ map: salonFaceTexture(look), transparent: true, depthWrite: false })
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.46), faceMat)
+      face.position.set(0, 0.015, 0.312)
+      head.add(face)
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.37, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.5), toon(hairMat))
+      cap.position.set(0, 0.03, -0.02)
+      add(head, cap)
+      for (const side of [-1, 1]) {
+        add(head, salonTube([[side * 0.2, 0.18, 0.2], [side * 0.1, 0.05, 0.31], [side * 0.02, 0.14, 0.33]], 0.075, hairLight, 16))
+        add(head, salonTube([[side * 0.26, 0.06, 0.14], [side * 0.3, -0.24, 0.16], [side * 0.33, -0.5, 0.06]], 0.085, hairMat, 22))
+        add(head, salonTube([[side * 0.3, -0.02, -0.02], [side * 0.44, -0.3, -0.06], [side * 0.4, -0.62, -0.12], [side * 0.28, -0.86, -0.04]], 0.1, hairMat, 26))
+        add(head, salonTube([[side * 0.38, -0.2, -0.06], [side * 0.5, -0.52, -0.1], [side * 0.36, -0.78, -0.16]], 0.06, hairLight, 20))
+      }
+      // the whale tail: a curved blue tail out of the lower back, ending in two flukes
+      const whale = new THREE.Group()
+      const tailSpine = salonTube([[0, 0.4, -0.16], [0.02, 0.28, -0.4], [0.06, 0.44, -0.62], [0.08, 0.66, -0.72]], 0.055, hairMat, 24)
+      whale.add(tailSpine)
+      for (const side of [-1, 1]) {
+        const fluke = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.3, 10), hairLight)
+        fluke.position.set(0.08 + side * 0.12, 0.74, -0.78)
+        fluke.rotation.z = side * 0.9
+        fluke.rotation.x = -0.4
+        fluke.scale.set(1, 1, 0.45)
+        whale.add(fluke)
+      }
+      root.add(whale)
+
+      // whale tail clip on the crown
+      const tail = new THREE.Group()
+      tail.position.set(0.22, 0.3, -0.06)
+      tail.rotation.z = -0.5
+      const tailBase = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.18, 12), hairMat)
+      tailBase.position.y = 0.06
+      tail.add(tailBase)
+      for (const side of [-1, 1]) {
+        const fin = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), hairLight)
+        fin.scale.set(1.5, 0.4, 0.5)
+        fin.position.set(side * 0.06, 0.16, 0)
+        fin.rotation.z = side * 0.5
+        tail.add(fin)
+      }
+      head.add(tail)
+      // maid headband with lace
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.026, 8, 26, Math.PI), whiteMat)
+      band.rotation.set(Math.PI / 2, 0, 0)
+      band.position.set(0, 0.16, -0.02)
+      head.add(band)
+      for (let i = 0; i < 9; i += 1) {
+        const angle = Math.PI * (0.08 + i * 0.105)
+        const lace = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), whiteMat)
+        lace.position.set(Math.cos(angle) * 0.3, 0.17, -Math.sin(angle) * 0.3)
+        head.add(lace)
+      }
+
+      if (look.extra === 'glasses') {
+        for (const side of [-1, 1]) {
+          const lens = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.012, 8, 20), brassWire())
+          lens.position.set(side * 0.115, -0.005, 0.31)
+          head.add(lens)
+        }
+      }
+      if (look.extra === 'beret') {
+        const beret = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), clothMat)
+        beret.scale.set(1.05, 0.42, 1.05)
+        beret.position.set(-0.05, 0.24, -0.04)
+        head.add(beret)
+      }
+      if (look.extra === 'laurel') {
+        for (let i = 0; i < 6; i += 1) {
+          const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshStandardMaterial({ color: 0x9aa96a, roughness: 0.7 }))
+          leaf.scale.set(1.8, 0.5, 0.6)
+          const angle = Math.PI * (0.1 + i * 0.14)
+          leaf.position.set(Math.cos(angle) * 0.31, 0.24, -Math.sin(angle) * 0.3)
+          leaf.rotation.z = angle - Math.PI / 2
+          head.add(leaf)
+        }
+      }
+      if (look.extra === 'shawl') {
+        const shawl = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.34, 18, 1, true), toon(new THREE.MeshStandardMaterial({ color: look.accent, roughness: 0.9, side: THREE.DoubleSide })))
+        shawl.position.y = 0.86
+        root.add(shawl)
+      }
+      if (look.extra === 'flower') {
+        const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), new THREE.MeshStandardMaterial({ color: 0xffd6ea, roughness: 0.6 }))
+        bloom.position.set(0.27, 0.19, 0.16)
+        head.add(bloom)
+      }
+
       root.add(head)
-      add(head, new THREE.SphereGeometry(0.33, 20, 16), skin, 0, 0, 0, [1.04, 1, 0.97])
-      // Hair: back mass + bangs + two tails.
-      add(head, new THREE.SphereGeometry(0.35, 20, 16), hair, 0, 0.045, -0.04, [1.03, 1, 1])
-      for (const side of [-1, 0, 1]) {
-        add(head, new THREE.SphereGeometry(0.132, 12, 10), hair, side * 0.12, 0.21, 0.22, [1, 0.72, 0.5])
-      }
-      for (const side of [-1, 1]) {
-        const tail = new THREE.Group()
-        tail.position.set(side * 0.31, -0.02, -0.1)
-        tail.rotation.z = side * 0.35
-        add(tail, new THREE.CapsuleGeometry(0.075, 0.34, 3, 10), look.hair2 ?? hair, 0, -0.18, 0)
-        head.add(tail)
-      }
-      // Eyes.
-      const eyes = []
-      for (const side of [-1, 1]) {
-        const eye = new THREE.Group()
-        eye.position.set(side * 0.112, -0.01, 0.30)
-        add(eye, new THREE.SphereGeometry(0.058, 14, 12), 0xfffaf2, 0, 0, 0, [1, 1.12, 0.55])
-        add(eye, new THREE.SphereGeometry(0.052, 14, 12), look.eye, 0, 0, 0.028, [1, 1.12, 0.5])
-        add(eye, new THREE.SphereGeometry(0.026, 10, 8), 0x2a2030, 0, 0.004, 0.052, [1, 1.05, 0.5])
-        add(eye, new THREE.BoxGeometry(0.082, 0.012, 0.02), 0x2a2030, 0, 0.052, 0.052)
-        add(eye, new THREE.BoxGeometry(0.074, 0.011, 0.014), hair, 0, 0.098, 0.05)
-        add(eye, new THREE.SphereGeometry(0.014, 8, 8), 0xffffff, side * 0.016, 0.02, 0.065)
-        head.add(eye)
-        eyes.push(eye)
-      }
-      // Blush + mouth.
-      for (const side of [-1, 1]) {
-        add(head, new THREE.SphereGeometry(0.045, 8, 8), 0xf39aa8, side * 0.2, -0.12, 0.27, [1, 0.55, 0.25])
-      }
-      add(head, new THREE.SphereGeometry(0.02, 10, 8), 0x9c4a56, 0, -0.155, 0.312, [1.5, 0.72, 0.4])
+      return { root, legs, arms, head, face }
+    }
 
-      // Accessories.
-      if (look.extra === 'maid') {
-        add(head, new THREE.TorusGeometry(0.2, 0.045, 8, 20), 0xfff6ee, 0, 0.28, 0.02, [1.25, 1, 1])
-        const frill = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.1, 24, 1, true), mat(0xfff6ee))
-        frill.position.set(0, 0.3, 0)
-        frill.material.side = THREE.DoubleSide
-        head.add(frill)
-        add(root, new THREE.ConeGeometry(0.16, 0.5, 8), look.hair2 ?? hair, 0, 0.55, -0.36, [1, 1, 0.7])
-      } else if (look.extra === 'glasses') {
-        for (const side of [-1, 1]) add(head, new THREE.TorusGeometry(0.085, 0.012, 6, 18), 0x2a2030, side * 0.112, -0.01, 0.33)
-      } else if (look.extra === 'laurel') {
-        for (const side of [-1, 1]) add(head, new THREE.TorusGeometry(0.24, 0.02, 6, 18, Math.PI), 0xb8a15a, 0, 0.22, 0, [1, 1, 1])
-      } else if (look.extra === 'beret') {
-        add(head, new THREE.SphereGeometry(0.28, 16, 12), accent, 0, 0.26, -0.02, [1.05, 0.45, 1.05])
-      } else if (look.extra === 'shawl') {
-        add(root, new THREE.ConeGeometry(0.3, 0.26, 16, 1, true), accent, 0, 0.9, 0, [1, 1, 1])
-      } else if (look.extra === 'flower') {
-        add(head, new THREE.SphereGeometry(0.07, 10, 8), 0xffb7cf, -0.27, 0.2, 0.12)
-      }
-
-      root.traverse((object) => {
-        if (object.isMesh === true) object.castShadow = true
-      })
-
-      return { root, legs, arms, head, eyes }
+    function brassWire() {
+      return new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.35, metalness: 0.7 })
     }
 
     function salonStage(canvas, overlay) {
@@ -5409,8 +5543,8 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
       const scene = new THREE.Scene()
-      scene.background = new THREE.Color(0x120f18)
-      scene.fog = new THREE.FogExp2(0x1a1526, 0.035)
+      scene.background = new THREE.Color(0x1b1412)
+      scene.fog = new THREE.FogExp2(0x2a1e18, 0.032)
 
       const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 60)
       camera.position.set(0, 1.7, 4.3)
@@ -5425,7 +5559,7 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       let disposed = false
       let raf = 0
 
-      const wall = new THREE.MeshStandardMaterial({ map: salonCanvasTexture([512, 512], salonPlaster), roughness: 0.92, metalness: 0 })
+      const wall = new THREE.MeshStandardMaterial({ map: salonCanvasTexture([512, 512], salonPlaster), color: 0xe8d2ab, roughness: 0.92, metalness: 0 })
       const wood = new THREE.MeshStandardMaterial({ map: salonCanvasTexture([512, 256], salonWood), roughness: 0.75, metalness: 0.05 })
       const marble = new THREE.MeshStandardMaterial({ map: salonCanvasTexture([256, 256], salonMarbleTexture), roughness: 0.35, metalness: 0.08 })
       const brass = new THREE.MeshStandardMaterial({ color: 0xb98b45, roughness: 0.35, metalness: 0.75 })
@@ -5450,14 +5584,14 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       wainscot.receiveShadow = true
       scene.add(wainscot)
 
-      const sideMaterial = new THREE.MeshStandardMaterial({ color: 0x2a2130, roughness: 0.95 })
+      const sideMaterial = new THREE.MeshStandardMaterial({ color: 0x4a3528, roughness: 0.95 })
       for (const side of [-1, 1]) {
         const mesh = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.2), sideMaterial)
         mesh.rotation.y = side * Math.PI / 2
         mesh.position.set(side * 8, 3.1, -0.6)
         scene.add(mesh)
       }
-      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({ color: 0x171320, roughness: 1 }))
+      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({ color: 0x2b2226, roughness: 1 }))
       ceiling.rotation.x = Math.PI / 2
       ceiling.position.set(0, 6.1, -1)
       scene.add(ceiling)
@@ -5522,23 +5656,117 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       foot.position.set(0, 0.035, -1.1)
       scene.add(foot)
 
-      for (const side of [-1, 1]) {
-        const chair = new THREE.Group()
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.46), wood)
-        seat.position.y = 0.46
-        seat.castShadow = true
-        chair.add(seat)
-        const backRest = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.52, 0.05), wood)
-        backRest.position.set(0, 0.74, -0.2)
-        chair.add(backRest)
-        for (const [lx, lz] of [[-0.2, -0.18], [0.2, -0.18], [-0.2, 0.18], [0.2, 0.18]]) {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.46, 8), wood)
-          leg.position.set(lx, 0.23, lz)
-          chair.add(leg)
+      // A 1920s literary salon: gilded boiserie, a bookcase, a marble hearth with its mirror,
+      // velvet seating and one warm lamp. The gold-brown wall follows the Midnight in Paris sets.
+      const gold = new THREE.MeshStandardMaterial({ color: 0xa9884e, roughness: 0.42, metalness: 0.55 })
+      const velvet = new THREE.MeshStandardMaterial({ color: 0x4e222c, roughness: 0.92 })
+      const velvetDark = new THREE.MeshStandardMaterial({ color: 0x4a1f28, roughness: 0.95 })
+      const cream = new THREE.MeshStandardMaterial({ color: 0xf3e7cf, roughness: 0.95, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+
+      // bookcase on the right
+      const shelf = new THREE.Group()
+      const carcass = new THREE.Mesh(new THREE.BoxGeometry(2.3, 3.0, 0.42), wood)
+      carcass.position.set(0, 1.5, 0)
+      carcass.castShadow = true
+      shelf.add(carcass)
+      const bookColors = [0x6b2f2a, 0x2f4a3a, 0x3a3a5e, 0x7a5a2a, 0x4a2a3a, 0x5a4a30]
+      for (let row = 0; row < 5; row += 1) {
+        for (let b = 0; b < 11; b += 1) {
+          const bh = 0.2 + ((row * 7 + b * 3) % 5) * 0.02
+          const bookMesh = new THREE.Mesh(new THREE.BoxGeometry(0.055, bh, 0.24), new THREE.MeshStandardMaterial({ color: bookColors[(row + b) % 6], roughness: 0.8 }))
+          bookMesh.position.set(-0.98 + b * 0.19, 0.42 + row * 0.56 + bh / 2, 0.12)
+          shelf.add(bookMesh)
         }
-        chair.position.set(side * 1.15, 0, -1.75)
-        chair.rotation.y = side * 0.35
-        scene.add(chair)
+      }
+      shelf.position.set(4.65, 0, -4.35)
+      scene.add(shelf)
+
+      // marble hearth with a gilt mirror above it
+      const hearth = new THREE.Group()
+      const surround = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.26, 0.26), new THREE.MeshStandardMaterial({ color: 0x8a6f4a, roughness: 0.45, metalness: 0.2 }))
+      surround.position.y = 0.63
+      hearth.add(surround)
+      const opening = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.86, 0.06), new THREE.MeshBasicMaterial({ color: 0x120b0a }))
+      opening.position.set(0, 0.5, 0.15)
+      hearth.add(opening)
+      const fire = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.42), new THREE.MeshBasicMaterial({ color: 0xff9a3c }))
+      fire.position.set(0, 0.32, 0.18)
+      hearth.add(fire)
+      const mantel = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 0.42), marble)
+      mantel.position.y = 1.3
+      hearth.add(mantel)
+      for (const side of [-1, 1]) {
+        const cand = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 8), new THREE.MeshStandardMaterial({ color: 0xf2e6cf, roughness: 0.8 }))
+        cand.position.set(side * 0.78, 1.44, 0.02)
+        hearth.add(cand)
+      }
+      const hearthMirror = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.9, 0.06), gold)
+      hearthMirror.position.set(0, 2.55, -0.06)
+      hearth.add(hearthMirror)
+      const hearthGlass = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.7), new THREE.MeshStandardMaterial({ color: 0x9aa3b4, roughness: 0.12, metalness: 0.7 }))
+      hearthGlass.position.set(0, 2.55, 0.0)
+      hearth.add(hearthGlass)
+      hearth.position.set(0.95, 0, -4.42)
+      scene.add(hearth)
+
+      // velvet settee and two armchairs around the table
+      const settee = new THREE.Group()
+      const setteeBase = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.34, 0.72), velvet)
+      setteeBase.position.y = 0.42
+      settee.add(setteeBase)
+      const setteeBack = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.66, 0.16), velvet)
+      setteeBack.position.set(0, 0.72, -0.28)
+      settee.add(setteeBack)
+      for (const side of [-1, 1]) {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.7, 12), velvetDark)
+        arm.rotation.x = Math.PI / 2
+        arm.position.set(side * 0.8, 0.62, 0)
+        settee.add(arm)
+      }
+      for (const [x, z] of [[-0.72, -0.24], [0.72, -0.24], [-0.72, 0.24], [0.72, 0.24]]) {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.26, 8), wood)
+        leg.position.set(x, 0.13, z)
+        settee.add(leg)
+      }
+      settee.position.set(3.85, 0, -2.35)
+      settee.rotation.y = -1.15
+      scene.add(settee)
+
+      // a low side table with a warm lamp, a plant, sheer curtains, two paintings
+      const sideTable = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 24), wood)
+      sideTable.position.set(4.55, 0.66, -1.6)
+      scene.add(sideTable)
+      const sideStem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.16, 0.62, 12), wood)
+      sideStem.position.set(4.55, 0.33, -1.6)
+      scene.add(sideStem)
+      const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.32, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xf6d9a8, roughness: 0.9, side: THREE.DoubleSide, emissive: 0x6a3f14, emissiveIntensity: 0.6 }))
+      shade.position.set(4.55, 0.98, -1.6)
+      scene.add(shade)
+      const sideLight = new THREE.PointLight(0xffb877, 0.7, 7)
+      sideLight.position.set(4.55, 1.0, -1.6)
+      scene.add(sideLight)
+
+      const plant = new THREE.Group()
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.34, 14), new THREE.MeshStandardMaterial({ color: 0x8a4a34, roughness: 0.9 }))
+      pot.position.y = 0.17
+      plant.add(pot)
+      for (let i = 0; i < 8; i += 1) {
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.7 + (i % 3) * 0.16, 6), new THREE.MeshStandardMaterial({ color: 0x2f5a3a, roughness: 0.85 }))
+        leaf.position.set(Math.cos(i) * 0.1, 0.62, Math.sin(i) * 0.1)
+        leaf.rotation.z = Math.cos(i * 1.7) * 0.5
+        leaf.rotation.x = Math.sin(i * 1.3) * 0.4
+        plant.add(leaf)
+      }
+      plant.position.set(-5.15, 0, -3.5)
+      scene.add(plant)
+
+      for (const [x, y, w, h] of [[-1.2, 2.5, 0.9, 1.2], [1.6, 2.2, 1.1, 0.8]]) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, h + 0.12, 0.06), gold)
+        frame.position.set(x, y, -4.54)
+        scene.add(frame)
+        const canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: 0x4a3f52, roughness: 0.9 }))
+        canvasMesh.position.set(x, y, -4.5)
+        scene.add(canvasMesh)
       }
 
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.1, 20), new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.5 }))
@@ -6402,8 +6630,9 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
     ]
 
     function salonLookFor(id, host) {
-      if (host === true) return SALON_LOOKS[0]
-      return SALON_LOOKS[salonHue(id) % SALON_LOOKS.length]
+      const look = host === true ? SALON_LOOKS[0] : SALON_LOOKS[salonHue(id) % SALON_LOOKS.length]
+      // every guest is a whale girl: blue hair, a different dress.
+      return { ...look, hair: '#4f74dd', hair2: '#93b0ff' }
     }
 
     function salonFigureSvg(look) {

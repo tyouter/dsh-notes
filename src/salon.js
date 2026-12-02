@@ -540,8 +540,9 @@
     ]
 
     function salonLookFor(id, host) {
-      if (host === true) return SALON_LOOKS[0]
-      return SALON_LOOKS[salonHue(id) % SALON_LOOKS.length]
+      const look = host === true ? SALON_LOOKS[0] : SALON_LOOKS[salonHue(id) % SALON_LOOKS.length]
+      // every guest is a whale girl: blue hair, a different dress.
+      return { ...look, hair: '#4f74dd', hair2: '#93b0ff' }
     }
 
     function salonFigureSvg(look) {
