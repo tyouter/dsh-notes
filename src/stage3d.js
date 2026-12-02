@@ -567,6 +567,24 @@
       wainscot.receiveShadow = true
       scene.add(wainscot)
 
+      // Panelling: the reference wall is one continuous walnut surface broken by tall
+      // recessed panels with a moulded frame, not a painted plaster wall.
+      const panelWood = new THREE.MeshStandardMaterial({ color: 0x3d2817, roughness: 0.72, metalness: 0.02 })
+      const panelInner = new THREE.MeshStandardMaterial({ color: 0x4a2f1b, roughness: 0.8 })
+      const panelRail = new THREE.MeshStandardMaterial({ color: 0x6a4425, roughness: 0.55, metalness: 0.08 })
+      for (const px of [-5.4, -1.95, 1.6, 5.05]) {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(2.5, 4.1, 0.16), panelRail)
+        frame.position.set(px, 3.15, -4.54)
+        frame.castShadow = true
+        scene.add(frame)
+        const inset = new THREE.Mesh(new THREE.BoxGeometry(2.16, 3.76, 0.1), panelInner)
+        inset.position.set(px, 3.15, -4.5)
+        scene.add(inset)
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.07, 8, 40, Math.PI), panelRail)
+        arch.position.set(px, 5.0, -4.46)
+        scene.add(arch)
+      }
+
       const sideMaterial = new THREE.MeshStandardMaterial({ color: 0x4a3528, roughness: 0.95, side: THREE.DoubleSide })
       for (const side of [-1, 1]) {
         const mesh = new THREE.Mesh(new THREE.PlaneGeometry(12, 6.2), sideMaterial)
