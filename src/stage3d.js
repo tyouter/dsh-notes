@@ -516,6 +516,33 @@
       scene.background = new THREE.Color(0x1b1412)
       scene.fog = new THREE.FogExp2(0x2a1e18, 0.032)
 
+      // A hand-made equirectangular environment: brass, chrome and the glass top need
+      // something to reflect, and the vendor bundle has no RoomEnvironment. Three warm
+      // blobs (window, sconce, lamp) over a dark walnut-and-plaster gradient is enough
+      // to give the metals a 1920s sheen without a texture download.
+      const envCanvas = document.createElement('canvas')
+      envCanvas.width = 512
+      envCanvas.height = 256
+      const envCtx = envCanvas.getContext('2d')
+      const envGrad = envCtx.createLinearGradient(0, 0, 0, 256)
+      envGrad.addColorStop(0, '#241a14')
+      envGrad.addColorStop(0.32, '#6b4a2e')
+      envGrad.addColorStop(0.52, '#d9ae74')
+      envGrad.addColorStop(0.72, '#3a2a1e')
+      envGrad.addColorStop(1, '#120e0c')
+      envCtx.fillStyle = envGrad
+      envCtx.fillRect(0, 0, 512, 256)
+      for (const [x, y, r, color] of [[130, 96, 54, 'rgba(255,214,150,0.85)'], [300, 70, 40, 'rgba(255,190,120,0.55)'], [420, 120, 30, 'rgba(255,170,110,0.35)']]) {
+        const glow = envCtx.createRadialGradient(x, y, 0, x, y, r)
+        glow.addColorStop(0, color)
+        glow.addColorStop(1, 'rgba(0,0,0,0)')
+        envCtx.fillStyle = glow
+        envCtx.fillRect(x - r, y - r, r * 2, r * 2)
+      }
+      const envTexture = new THREE.CanvasTexture(envCanvas)
+      envTexture.mapping = THREE.EquirectangularReflectionMapping
+      scene.environment = envTexture
+
       const camera = new THREE.PerspectiveCamera(44, 1, 0.1, 60)
       camera.position.set(0, 1.7, 4.3)
       camera.lookAt(0, 1.34, -1.0)
