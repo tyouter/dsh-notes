@@ -1112,7 +1112,14 @@
           // because walking, anchoring and shadows are expressed against `doll.root` —
           // but nothing is ever drawn inside it. Only VRMs are visible, and if a guest
           // has no model its chair simply stays empty.
-          const doll = { root: new THREE.Group(), head: new THREE.Object3D(), legs: [], arms: [] }
+          // The limb stubs keep the walk/idle animation code working (it writes to
+          // `doll.legs[i].rotation`), but they are never added to the scene.
+          const doll = {
+            root: new THREE.Group(),
+            head: new THREE.Object3D(),
+            legs: [new THREE.Object3D(), new THREE.Object3D()],
+            arms: [new THREE.Object3D(), new THREE.Object3D()],
+          }
           doll.root.position.set(seat.x, seat.y ?? 0, seat.z)
           doll.root.visible = false
           doll.head.position.set(0, 1.55, 0)
