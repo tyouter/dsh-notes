@@ -1110,10 +1110,19 @@
         if (entry === undefined) {
           const doll = salonDoll(look, toon)
           doll.root.position.set(seat.x, seat.y ?? 0, seat.z)
-          // The host must never vanish: start with the built-in doll visible and let
-          // the VRM replace it once it has parsed. Guests wait for their own model —
-          // an empty chair is better than a bad one — but the host is always there.
-          doll.root.visible = host === true
+          // The host's VRM is the only face she should wear. Start hidden so the built-in
+          // chibi never flashes before the model arrives; if the model has not parsed
+          // after six seconds something is wrong, and an empty chair is worse than the
+          // fallback doll, so show it then (and keep the failure visible in the console).
+          doll.root.visible = false
+          if (host === true) {
+            window.setTimeout(() => {
+              if (hostVrm === null && disposed === false && entry !== undefined) {
+                console.warn('[salon] the host model did not load; showing the fallback doll')
+                if (entry.doll !== undefined && entry.doll.root !== undefined) entry.doll.root.visible = true
+              }
+            }, 6000)
+          }
           // A doll floating over the parquet reads as a sticker; the soft disc under
           // its feet is what puts it in the room.
           const shadow = new THREE.Mesh(
