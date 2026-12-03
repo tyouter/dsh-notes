@@ -10223,23 +10223,15 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       function place(who, name, seat, look, portraitUrl, host) {
         let entry = people.get(who)
         if (entry === undefined) {
-          const doll = salonDoll(look, toon)
+          // No procedural doll exists any more. The entry still owns an empty group,
+          // because walking, anchoring and shadows are expressed against `doll.root` —
+          // but nothing is ever drawn inside it. Only VRMs are visible, and if a guest
+          // has no model its chair simply stays empty.
+          const doll = { root: new THREE.Group(), head: new THREE.Object3D(), legs: [], arms: [] }
           doll.root.position.set(seat.x, seat.y ?? 0, seat.z)
-          // The host's VRM is the only face she should wear. Start hidden so the built-in
-          // chibi never flashes before the model arrives; if the model has not parsed
-          // after six seconds something is wrong, and an empty chair is worse than the
-          // fallback doll, so show it then (and keep the failure visible in the console).
           doll.root.visible = false
-          if (host === true) {
-            window.setTimeout(() => {
-              if (hostVrm === null && disposed === false && entry !== undefined) {
-                console.warn('[salon] the host model did not load; showing the fallback doll')
-                if (entry.doll !== undefined && entry.doll.root !== undefined) entry.doll.root.visible = true
-              }
-            }, 6000)
-          }
-          // A doll floating over the parquet reads as a sticker; the soft disc under
-          // its feet is what puts it in the room.
+          doll.head.position.set(0, 1.55, 0)
+          doll.root.add(doll.head)
           const shadow = new THREE.Mesh(
             new THREE.PlaneGeometry(0.86, 0.86),
             new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.9 }),
