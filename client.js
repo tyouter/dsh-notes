@@ -10370,9 +10370,20 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       resize()
 
       const projected = new THREE.Vector3()
+      // One bad frame must never kill the room: an exception inside the loop used to
+      // stop requestAnimationFrame for good, which looked exactly like "the salon does
+      // not load" — an empty canvas with the hint still painted on top of it.
       function tick() {
         if (disposed) return
         raf = window.requestAnimationFrame(tick)
+        try {
+          step()
+        } catch (error) {
+          console.error('[salon] a frame threw; the room keeps running', error)
+        }
+      }
+
+      function step() {
         const dt = Math.min(clock.getDelta(), 0.05)
         const time = clock.elapsedTime
 
