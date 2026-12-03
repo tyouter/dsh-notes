@@ -761,20 +761,20 @@
         new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arcPoints), 40, 0.028, 8, false),
         chrome,
       )
-      arc.position.set(-3.55, 0.04, -0.45)
+      arc.position.set(-4.7, 0.04, -1.35)
       scene.add(arc)
       const lampFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.06, 24), chrome)
-      lampFoot.position.set(-3.55, 0.03, -0.45)
+      lampFoot.position.set(-4.7, 0.03, -1.35)
       scene.add(lampFoot)
       const lampShade = new THREE.Mesh(
         new THREE.SphereGeometry(0.26, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
         new THREE.MeshStandardMaterial({ color: 0xf6efdf, roughness: 0.5, side: THREE.DoubleSide, emissive: 0xffe8be, emissiveIntensity: 0.35 }),
       )
       lampShade.rotation.z = Math.PI / 2
-      lampShade.position.set(-2.2, 2.14, -0.45)
+      lampShade.position.set(-3.35, 2.14, -1.35)
       scene.add(lampShade)
       const arcLight = new THREE.PointLight(0xffd9a0, 4.5, 5.5, 2)
-      arcLight.position.set(-2.2, 2.0, -0.45)
+      arcLight.position.set(-3.35, 2.0, -1.35)
       scene.add(arcLight)
       const cream = new THREE.MeshStandardMaterial({ color: 0xf3e7cf, roughness: 0.95, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
 
@@ -1110,9 +1110,10 @@
         if (entry === undefined) {
           const doll = salonDoll(look, toon)
           doll.root.position.set(seat.x, seat.y ?? 0, seat.z)
-          // The VRM draws the host as soon as it loads; never flash the doll first.
-          // No procedural dolls: an ugly model is worse than an empty chair.
-          doll.root.visible = false
+          // The host must never vanish: start with the built-in doll visible and let
+          // the VRM replace it once it has parsed. Guests wait for their own model —
+          // an empty chair is better than a bad one — but the host is always there.
+          doll.root.visible = host === true
           // A doll floating over the parquet reads as a sticker; the soft disc under
           // its feet is what puts it in the room.
           const shadow = new THREE.Mesh(
