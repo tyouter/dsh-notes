@@ -1265,6 +1265,10 @@
           step()
         } catch (error) {
           console.error('[salon] a frame threw; the room keeps running', error)
+        } finally {
+          // Even a broken animation frame still draws the room as it stands: a blank
+          // canvas is indistinguishable from "the salon failed to load".
+          if (disposed === false) renderer.render(scene, camera)
         }
       }
 
@@ -1412,7 +1416,6 @@
         controls.target.y = Math.max(0.7, Math.min(2.5, controls.target.y))
         controls.target.z = Math.max(-3.8, Math.min(1.2, controls.target.z))
         controls.update()
-        renderer.render(scene, camera)
       }
 
       /** Register the DOM node that should follow a figure's head. */
