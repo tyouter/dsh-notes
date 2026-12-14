@@ -98,7 +98,7 @@ try {
 
   const internals = globalThis.__dshNotesInternals
   if (internals === undefined) throw new Error('test seam did not expose the renderer')
-  const { renderMarkdown, stripInline, titleOf, previewOf, looksStructured, composeFormattedNote, splitNoteTitle, renderNoteBody, preserveLabel, sectionLabel, normalizeTranslatedLabel, detectTextLanguage, resolveTranslateTarget, renumberSequence, convertEnumeratorsToArabic, normalizeStrayAsterisks, formatLocally, parseEnumerator, convertEnumerators, renumberByTemplate, outlineLevels, outlineEntries } = internals
+  const { renderMarkdown, setImageWidth, stripInline, titleOf, previewOf, looksStructured, composeFormattedNote, splitNoteTitle, renderNoteBody, preserveLabel, sectionLabel, normalizeTranslatedLabel, detectTextLanguage, resolveTranslateTarget, renumberSequence, convertEnumeratorsToArabic, normalizeStrayAsterisks, formatLocally, parseEnumerator, convertEnumerators, renumberByTemplate, outlineLevels, outlineEntries } = internals
 
   // ---- the markers that showed up raw in the UI ----
   check('stripInline removes bold', stripInline('**目标**') === '目标', stripInline('**目标**'))
@@ -187,6 +187,25 @@ check('a remote image is allowed', JSON.stringify(remotePicture).includes('https
 const localPicture = renderMarkdown('![x](C:/Users/me/a.png)')
 check('a local path never becomes an image', !tags(localPicture).includes('<img>'), tags(localPicture).join(''))
 check('a refused image keeps its alt text', texts(localPicture).join('').includes('x'), texts(localPicture).join(''))
+// A pasted image with text typed after it on the same line is still a picture block.
+const picturedLine = renderMarkdown('![](assets/abc123.png) wow')
+check('an image followed by a caption on its line is a figure', tags(picturedLine).includes('<figure>') && tags(picturedLine).includes('<figcaption>'), tags(picturedLine).join(''))
+check('the trailing text becomes the caption', texts(picturedLine).join(' ').includes('wow'), texts(picturedLine).join(' '))
+// A width suffix sizes the picture, and a drag rewrites that suffix.
+const sized = renderMarkdown('![](assets/abc123.png){width=480}')
+check('a width suffix sets the picture width', JSON.stringify(sized).includes('"width":"480px"'), JSON.stringify(sized).slice(0, 400))
+check('the width survives as data', JSON.stringify(sized).includes('"data-width":"480"'), JSON.stringify(sized).slice(0, 400))
+const resized = setImageWidth('intro\n![](assets/abc123.png) capt\n![](assets/other.png)\nend', 'assets/abc123.png', 512)
+check('a resize writes the width of that picture', resized.includes('![](assets/abc123.png){width=512} capt'), resized)
+check('another picture is left alone', resized.includes('![](assets/other.png)\n'), resized)
+const resizedAgain = setImageWidth(resized, 'assets/abc123.png', 300)
+check('a second resize replaces the width instead of stacking', resizedAgain.includes('{width=300}') && !resizedAgain.includes('{width=512}'), resizedAgain)
+check('a resize keeps surrounding lines', resizedAgain.startsWith('intro\n') && resizedAgain.endsWith('\nend'))
+const editable = renderMarkdown('![](assets/abc123.png)', undefined, { onImageResize: () => undefined })
+check('an editable preview shows a resize grip', tags(editable).includes('<span>') && JSON.stringify(editable).includes('dshn-md-image-resize'), tags(editable).join(''))
+const openedByPicture = splitNoteTitle('![](assets/abc123.png) wow\n正文')
+check('a picture opening the note is not made into the title', openedByPicture.title === '', JSON.stringify(openedByPicture))
+check('the opening picture stays in the rendered body', JSON.stringify(renderNoteBody(openedByPicture.rest)).includes('dshn-md-figure'), JSON.stringify(renderNoteBody(openedByPicture.rest)).slice(0, 300))
 
 // ---- consecutive quotes merge ----
 const quoted = renderMarkdown('> 第一句\n> 第二句')

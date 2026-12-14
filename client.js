@@ -4937,6 +4937,11 @@ void main() {
       if (lines[index].trim().startsWith('#') === false && parseEnumerator(lines[index]) !== null) {
         return { title: '', rest: String(text ?? '') }
       }
+      // A picture that opens the note is a picture, not a title: otherwise it is shrunk into
+      // the heading line (1.5em tall) and can never be resized.
+      if (/^!\[[^\]]*\]\([^)\s]+\)/.test(lines[index].trim())) {
+        return { title: '', rest: String(text ?? '') }
+      }
       const title = lines[index].replace(/^#{1,6}\s+/, '').replace(/^\s*[-*+·•—–]\s+/, '').trim()
       const before = lines.slice(0, index).join('\n')
       const after = lines.slice(index + 1).join('\n')
@@ -6217,7 +6222,7 @@ void main() {
     }
 
     /** A note with its title rendered in first-level heading style. */
-    function renderNoteBody(text, marks) {
+    function renderNoteBody(text, marks, options) {
       const { title, rest } = splitNoteTitle(text)
       // The title is the first line shown in a larger style, not a separate document: when the
       // selection covers that line, the title carries the same mark the body lines do.
@@ -6232,8 +6237,32 @@ void main() {
               { className: 'dshn-note-title' + (titleMarked ? ' dshn-preview-mark' : '') },
               ...inlineSpans(title, 'note-title'),
             ),
-        rest.trim() === '' ? null : h('div', { className: 'dshn-md' }, renderMarkdown(rest, marks)),
+        rest.trim() === '' ? null : h('div', { className: 'dshn-md' }, renderMarkdown(rest, marks, options)),
       )
+    }
+
+    /**
+     * Set the display width of an image in Markdown.
+     *
+     * The width lives in the note as a plain-text suffix, `![alt](url){width=480}`,
+     * right after the image it sizes. Markdown renders it as a picture elsewhere,
+     * and this notebook reads it back; no hidden state, nothing to lose.
+     */
+    function setImageWidth(source, src, width) {
+      const pixels = Math.max(60, Math.round(Number(width)))
+      if (!Number.isFinite(pixels)) return source
+      const token = `{width=${pixels}}`
+      let changed = false
+      const out = String(source ?? '')
+        .split(/\r?\n/)
+        .map((line) =>
+          line.replace(/!\[([^\]]*)\]\(([^)\s]+)\)(?:\{width=\d+(?:px)?\})?/g, (whole, alt, url) => {
+            if (url !== src) return whole
+            changed = true
+            return `![${alt}](${url})${token}`
+          }),
+        )
+      return changed ? out.join('\n') : source
     }
 
     /**
@@ -6780,7 +6809,11 @@ void main() {
      * `marks` is an optional Set of plainLine() strings: those lines render inside a <mark>, which
      * is how the preview mirrors the editor's selection.
      */
-    function renderMarkdown(source, marks) {
+    function renderMarkdown(source, marks, options) {
+      const onImageResize =
+        options !== null && options !== undefined && typeof options.onImageResize === 'function'
+          ? options.onImageResize
+          : null
       const lines = normalizeIndentedBullets(normalizeStrayAsterisks(String(source ?? ''))).split(/\r?\n/)
       const blocks = []
       let paragraph = []
@@ -6849,8 +6882,11 @@ void main() {
           itemStack.length = 0
           continue
         }
-        // An image on its own line is a picture with a caption, not a paragraph.
-        const picture = line.trim().match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/)
+        // An image that starts a line is a picture block, even when the author
+        // typed a short caption right after it on the same line.
+        const picture = line
+          .trim()
+          .match(/^!\[([^\]]*)\]\(([^)\s]+)\)(?:\{width=(\d+)(?:px)?\})?(?:\s+([^\n]*))?$/)
         if (picture !== null) {
           const url = imageUrl(picture[2])
           if (url === '') {
@@ -6860,12 +6896,74 @@ void main() {
           flushParagraph()
           flushList()
           itemStack.length = 0
+          const width = picture[3] === undefined ? null : Math.max(60, Number(picture[3]))
+          const trailing = String(picture[4] ?? '').trim()
+          const caption = trailing !== '' ? trailing : picture[1]
+          const handle =
+            onImageResize === null
+              ? null
+              : h(
+                  'span',
+                  {
+                    key: 'resize',
+                    className: 'dshn-md-image-resize',
+                    role: 'button',
+                    'aria-label': 'Drag to resize the picture',
+                    title: 'Drag to resize',
+                    onPointerDown: (event) => {
+                      if (event.pointerType === 'mouse' && event.button !== 0) return
+                      const target = event.currentTarget
+                      const img = target.parentElement?.querySelector('img')
+                      if (img === null || img === undefined) return
+                      event.preventDefault()
+                      event.stopPropagation()
+                      const startX = event.clientX
+                      const startWidth = img.getBoundingClientRect().width
+                      const scope = target.closest('.dshn-md')
+                      const maxWidth = scope === null ? 9999 : Math.max(160, scope.clientWidth)
+                      const win = target.ownerDocument?.defaultView ?? globalThis
+                      let current = startWidth
+                      const move = (ev) => {
+                        current = Math.min(maxWidth, Math.max(60, startWidth + (ev.clientX - startX)))
+                        img.style.width = `${Math.round(current)}px`
+                      }
+                      const up = () => {
+                        win.removeEventListener('pointermove', move)
+                        win.removeEventListener('pointerup', up)
+                        win.removeEventListener('pointercancel', up)
+                        onImageResize(picture[2], Math.round(current))
+                      }
+                      win.addEventListener('pointermove', move)
+                      win.addEventListener('pointerup', up)
+                      win.addEventListener('pointercancel', up)
+                    },
+                  },
+                )
           blocks.push(
             h(
               'figure',
-              { key: `f${blocks.length}`, className: 'dshn-md-figure' },
-              h('img', { className: 'dshn-md-image', src: url, alt: picture[1], loading: 'lazy' }),
-              picture[1] === '' ? null : h('figcaption', { className: 'dshn-md-caption' }, picture[1]),
+              {
+                key: `f${blocks.length}`,
+                className: 'dshn-md-figure',
+                'data-image': picture[2],
+                'data-width': width === null ? undefined : String(width),
+              },
+              h(
+                'div',
+                {
+                  className: 'dshn-md-image-wrap',
+                  style: width === null ? undefined : { width: `${width}px`, maxWidth: '100%' },
+                },
+                h('img', {
+                  className: 'dshn-md-image',
+                  src: url,
+                  alt: picture[1],
+                  loading: 'lazy',
+                  draggable: false,
+                }),
+                handle,
+              ),
+              caption === '' ? null : h('figcaption', { className: 'dshn-md-caption' }, caption),
             ),
           )
           continue
@@ -7835,6 +7933,14 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
 }
 .dshn-md-table tbody tr:last-child td { border-bottom: none; }
 .dshn-md-figure { margin: 4px 0 14px; }
+.dshn-md-image-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
 .dshn-md-image {
   display: block;
   max-width: 100%;
@@ -7842,6 +7948,21 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
   border-radius: 6px;
   border: 1px solid var(--dsw-alias-border-l1);
 }
+.dshn-md-image-wrap .dshn-md-image { border-radius: 0; border: 0; }
+.dshn-md-image-wrap:not(:has(.dshn-md-image-resize)) .dshn-md-image { border: 1px solid var(--dsw-alias-border-l1); }
+.dshn-md-image-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 22px;
+  height: 22px;
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: 0.55;
+  background: linear-gradient(135deg, transparent 0 46%, rgba(255, 255, 255, 0.9) 46% 52%, transparent 52% 62%, rgba(255, 255, 255, 0.9) 62% 68%, transparent 68%);
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.6));
+}
+.dshn-md-image-resize:hover { opacity: 1; }
 .dshn-md-caption {
   margin-top: 6px;
   font-size: 12px;
@@ -13781,6 +13902,11 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
       // label for a range), so it is used as-is here.
       const structureText = enhance === null ? '' : enhance.body
 
+      /** A picture dragged to a new width rewrites its own line in the note. */
+      const resizeImage = (src, width) => {
+        setDraft((current) => setImageWidth(current, src, width))
+      }
+
       /**
        * Render the document with the rewritten span tinted.
        *
@@ -13863,7 +13989,7 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
                     ? renderNoteBody(previewLayout, previewMarks)
                     : laidOut.trim() === ''
                       ? h('div', { className: 'dshn-cap' }, t.enhanceSub)
-                      : renderNoteBody(laidOut, markSet),
+                      : renderNoteBody(laidOut, markSet, { onImageResize: resizeImage }),
                 )
 
       // The preview page's toolbar: the same shape as the editing page's, so the two
@@ -16806,7 +16932,7 @@ h5.dshn-md-h, h6.dshn-md-h { font-size: 14.5px; }
 
     // Test seam: a smoke test may inspect the renderer; nothing sets this in the page.
     if (typeof globalThis !== 'undefined' && globalThis.__DSH_NOTES_TEST__ === true) {
-      globalThis.__dshNotesInternals = { renderMarkdown, PreviewBusy, stripInline, titleOf, previewOf, HistoryTab, DashboardTab, Heatmap, Chart, CaptureBox, aiUsageSeries, looksStructured, composeFormattedNote, preserveLabel, sectionLabel, normalizeTranslatedLabel, detectTextLanguage, resolveTranslateTarget, renumberSequence, convertEnumeratorsToArabic, parseEnumerator, convertEnumerators, renumberByTemplate, preserveMarkup, markupOf, normalizeStrayAsterisks, normalizeIndentedBullets, toStandardMarkdown, indentLevel, bulletText, lineBounds, lineBulletLevel, continueBulletLine, spaceBurstLine, autoBulletLine, backspaceLine, suggestionChunks, repetitionSuggestion, duplicateSuggestion, insertChunkAt, mirrorSegments, chartColor, encodeWave, resampleMono, arrangeDictation, dictationJoiner, spokenSentences, formatLocally, plainLine, fidelityReport, fidelityIssues, repairCoverage, assembleIndexedLines, isCovered, typographyIssues, outlineLevels, outlineEntries, splitNoteTitle, renderNoteBody, renderNoteRest, clampSideWidth, SIDE_WIDTH_DEFAULT, SIDE_WIDTH_MIN, SIDE_WIDTH_MAX }
+      globalThis.__dshNotesInternals = { renderMarkdown, setImageWidth, PreviewBusy, stripInline, titleOf, previewOf, HistoryTab, DashboardTab, Heatmap, Chart, CaptureBox, aiUsageSeries, looksStructured, composeFormattedNote, preserveLabel, sectionLabel, normalizeTranslatedLabel, detectTextLanguage, resolveTranslateTarget, renumberSequence, convertEnumeratorsToArabic, parseEnumerator, convertEnumerators, renumberByTemplate, preserveMarkup, markupOf, normalizeStrayAsterisks, normalizeIndentedBullets, toStandardMarkdown, indentLevel, bulletText, lineBounds, lineBulletLevel, continueBulletLine, spaceBurstLine, autoBulletLine, backspaceLine, suggestionChunks, repetitionSuggestion, duplicateSuggestion, insertChunkAt, mirrorSegments, chartColor, encodeWave, resampleMono, arrangeDictation, dictationJoiner, spokenSentences, formatLocally, plainLine, fidelityReport, fidelityIssues, repairCoverage, assembleIndexedLines, isCovered, typographyIssues, outlineLevels, outlineEntries, splitNoteTitle, renderNoteBody, renderNoteRest, clampSideWidth, SIDE_WIDTH_DEFAULT, SIDE_WIDTH_MIN, SIDE_WIDTH_MAX }
     }
 
     return {

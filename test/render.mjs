@@ -426,7 +426,7 @@ check('the picker feeds both translate flows', (boardSource.match(/resolveTransl
     check('translation does not go through the structuring prompt', boardSource.includes("action: 'translate'") === false)
     const chatSource = await readFile(join(packageDir, 'lib', 'chat.js'), 'utf8')
     check('the translate prompt has no wrapper labels', /streamTranslate[\s\S]{0,1600}只输出译文本身|streamTranslate[\s\S]{0,1600}逐行翻译/.test(chatSource))
-check('the layout preview is rendered whole', /renderNoteBody\(laidOut, markSet\)/.test(boardSource))
+check('the layout preview is rendered whole', /renderNoteBody\(laidOut, markSet(?:, \{ onImageResize: resizeImage \})?\)/.test(boardSource))
     check('the rewritten span is tinted in the preview', boardSource.includes("className: 'dshn-proposal-mark'"))
     const headCss = await readFile(join(packageDir, 'src', 'head.js'), 'utf8')
     check('the preview tint uses the same green as the source', /\.dshn-proposal-mark \{[^}]*background: var\(--dshn-heat-1\)/s.test(headCss))

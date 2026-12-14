@@ -1893,6 +1893,11 @@
       // label for a range), so it is used as-is here.
       const structureText = enhance === null ? '' : enhance.body
 
+      /** A picture dragged to a new width rewrites its own line in the note. */
+      const resizeImage = (src, width) => {
+        setDraft((current) => setImageWidth(current, src, width))
+      }
+
       /**
        * Render the document with the rewritten span tinted.
        *
@@ -1975,7 +1980,7 @@
                     ? renderNoteBody(previewLayout, previewMarks)
                     : laidOut.trim() === ''
                       ? h('div', { className: 'dshn-cap' }, t.enhanceSub)
-                      : renderNoteBody(laidOut, markSet),
+                      : renderNoteBody(laidOut, markSet, { onImageResize: resizeImage }),
                 )
 
       // The preview page's toolbar: the same shape as the editing page's, so the two
